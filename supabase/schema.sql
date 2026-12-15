@@ -14,7 +14,7 @@ create table if not exists public.businesses (
     'Maharajganj', 'Mahoba', 'Mainpuri', 'Mathura', 'Mau', 'Meerut', 'Mirzapur', 'Moradabad',
     'Muzaffarnagar', 'Pilibhit', 'Pratapgarh', 'Prayagraj', 'Raebareli', 'Rampur', 'Saharanpur',
     'Sambhal', 'Sant Kabir Nagar', 'Shahjahanpur', 'Shamli', 'Shravasti', 'Siddharthnagar', 'Sitapur',
-    'Sonbhadra', 'Sultanpur', 'Unnao', 'Varanasi'
+    'Sonbhadra', 'Sultanpur', 'Unnao', 'Varanasi', 'Tappal'
   )),
   area text not null check (char_length(area) between 2 and 100),
   tagline text not null default '' check (char_length(tagline) <= 120),

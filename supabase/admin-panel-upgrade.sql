@@ -19,7 +19,7 @@ alter table public.businesses
     'Maharajganj', 'Mahoba', 'Mainpuri', 'Mathura', 'Mau', 'Meerut', 'Mirzapur', 'Moradabad',
     'Muzaffarnagar', 'Pilibhit', 'Pratapgarh', 'Prayagraj', 'Raebareli', 'Rampur', 'Saharanpur',
     'Sambhal', 'Sant Kabir Nagar', 'Shahjahanpur', 'Shamli', 'Shravasti', 'Siddharthnagar', 'Sitapur',
-    'Sonbhadra', 'Sultanpur', 'Unnao', 'Varanasi'
+    'Sonbhadra', 'Sultanpur', 'Unnao', 'Varanasi', 'Tappal'
   ));
 create index if not exists businesses_district_active_idx
   on public.businesses (district, is_active, created_at desc);

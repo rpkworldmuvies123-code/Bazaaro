@@ -11,10 +11,23 @@ const UP_DISTRICTS = [
   "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur",
   "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"
 ];
+const TAPPAL_LOCALITIES = [
+  "Adampur", "Atari", "Baina", "Bairamganj", "Bajauta", "Bajidpur", "Balampur", "Bharatpura",
+  "Bhojaka", "Bichpuri", "Bijana Ki Nagaliya", "Bulakipur", "Burhaka", "Chhajjupur", "Damuaka",
+  "Dewaka", "Faizuaka", "Ghanghauli", "Gharvara", "Goraula", "Hamidpur",
+  "Harji Ki Garhi Urf Garhi Suraj", "Hasanpur Jarailia", "Haziyapur", "Hetalpur", "Itwarpur",
+  "Jadana", "Jahan Garh", "Jaidpura", "Jalalpur", "Jartauli", "Jikarpur", "Kadirpur Barah",
+  "Kansera", "Karanpur", "Keelpur", "Khandeha", "Khediya Khurd", "Kheriabuzurg", "Kurana",
+  "Lal Garhi", "Lalpur Raiyatpur", "Madak", "Malav", "Manpur", "Maur", "Nagal Kala",
+  "Nagala Khurd", "Naglia Goraula", "Narbari", "Niguna Siguna", "Paimpur", "Pakhodana",
+  "Palar", "Palsera", "Rasulpur", "Salpur", "Shadipur", "Shahnagar Soraula", "Simrauthi",
+  "Syaraul", "Taharpur", "Takipur", "Tappal", "Untasani Bangar", "Usarah Rasulpur", "Utwara",
+  "Vasera"
+];
 const demoBusinesses = [
   {
     id: "momo-house", name: "Momo House", category: "Food & Drinks", tagline: "Little parcels of happiness",
-    rating: "4.8", time: "20–30 min", phone: "+919876543210", upi_id: "momohouse@upi", district: "Lucknow", area: "Gomti Nagar",
+    rating: "4.8", time: "20–30 min", phone: "+919876543210", upi_id: "momohouse@upi", district: "Tappal", area: "Atari",
     cover_url: image("photo-1563245339-ccf4e3b2b94c"), logo_url: "🥟",
     products: [
       { id: "steamed-momos", name: "Steamed Veg Momos", price: 100, image_url: image("photo-1563245339-ccf4e3b2b94c", 140), emoji: "🥟" },
@@ -24,7 +37,7 @@ const demoBusinesses = [
   },
   {
     id: "arun-kirana", name: "Arun Kirana Store", category: "Grocery", tagline: "Everyday essentials, close by",
-    rating: "4.7", time: "15–25 min", phone: "+919876543211", upi_id: "arunkirana@upi", district: "Kanpur Nagar", area: "Kakadeo",
+    rating: "4.7", time: "15–25 min", phone: "+919876543211", upi_id: "arunkirana@upi", district: "Tappal", area: "Palsera",
     cover_url: image("photo-1604719312566-8912e9c8a213"), logo_url: "🛒",
     products: [
       { id: "alphonso-mangoes", name: "Fresh Mangoes (1 kg)", price: 120, emoji: "🥭" },
@@ -34,7 +47,7 @@ const demoBusinesses = [
   },
   {
     id: "the-daily-bread", name: "The Daily Bread", category: "Food & Drinks", tagline: "Baked fresh every morning",
-    rating: "4.9", time: "20–35 min", phone: "+919876543212", upi_id: "dailybread@upi", district: "Varanasi", area: "Sigra",
+    rating: "4.9", time: "20–35 min", phone: "+919876543212", upi_id: "dailybread@upi", district: "Tappal", area: "Bhojaka",
     cover_url: image("photo-1509440159596-0249088772ff"), logo_url: "🥐",
     products: [
       { id: "butter-croissant", name: "Butter Croissant", price: 85, emoji: "🥐" },
@@ -44,7 +57,7 @@ const demoBusinesses = [
   },
   {
     id: "gulmohar-boutique", name: "Gulmohar Boutique", category: "Fashion", tagline: "Thoughtful finds, made local",
-    rating: "4.6", time: "Pickup available", phone: "+919876543213", upi_id: "gulmohar@upi", district: "Prayagraj", area: "Civil Lines",
+    rating: "4.6", time: "Pickup available", phone: "+919876543213", upi_id: "gulmohar@upi", district: "Tappal", area: "Paimpur",
     cover_url: image("photo-1483985988355-763728e1935b"), logo_url: "🧵",
     products: [
       { id: "cotton-dupatta", name: "Handloom Cotton Dupatta", price: 650, emoji: "🧣" },
@@ -54,7 +67,7 @@ const demoBusinesses = [
   },
   {
     id: "green-thumb", name: "Green Thumb Nursery", category: "Home & Living", tagline: "A little more green at home",
-    rating: "4.8", time: "Pickup available", phone: "+919876543214", upi_id: "greenthumb@upi", district: "Gorakhpur", area: "Golghar",
+    rating: "4.8", time: "Pickup available", phone: "+919876543214", upi_id: "greenthumb@upi", district: "Tappal", area: "Bichpuri",
     cover_url: image("photo-1416879595882-3373a0480b5b"), logo_url: "🪴",
     products: [
       { id: "money-plant", name: "Money Plant", price: 180, emoji: "🪴" },
@@ -64,7 +77,7 @@ const demoBusinesses = [
   },
   {
     id: "sana-salon", name: "Sana's Beauty Studio", category: "Services", tagline: "A little time just for you",
-    rating: "4.7", time: "Book a slot", phone: "+919876543215", upi_id: "sana.beauty@upi", district: "Ghaziabad", area: "Indirapuram",
+    rating: "4.7", time: "Book a slot", phone: "+919876543215", upi_id: "sana.beauty@upi", district: "Tappal", area: "Tappal",
     cover_url: image("photo-1560066984-138dadb4c035"), logo_url: "✂️",
     products: [
       { id: "haircut", name: "Haircut & Styling", price: 350, emoji: "💇‍♀️" },
@@ -102,7 +115,7 @@ let currentUser = null;
 let ownBusiness = null;
 let isAdmin = false;
 let activeCategory = "";
-let selectedDistrict = "";
+let selectedLocality = "";
 let searchTerm = "";
 let showFavoritesOnly = false;
 let favorites = new Set(readStorage(FAVORITES_KEY, []));
@@ -218,7 +231,8 @@ function filteredBusinesses() {
   const query = searchTerm.trim().toLocaleLowerCase();
   const filtered = businesses.filter((business) => {
     const categoryMatches = !activeCategory || business.category === activeCategory;
-    const locationMatches = !selectedDistrict || business.district === selectedDistrict;
+    const locationMatches = business.district === "Tappal"
+      && (!selectedLocality || normalizeLocality(business.area) === normalizeLocality(selectedLocality));
     const favoriteMatches = !showFavoritesOnly || favorites.has(String(business.id));
     const queryMatches = !query || [business.name, business.category, business.district, business.area, business.tagline, ...business.products.map((product) => product.name)]
       .some((value) => String(value || "").toLocaleLowerCase().includes(query));
@@ -237,15 +251,26 @@ function renderCategories() {
       <span>${escapeHTML(category.label)}</span>
     </button>`).join("");
   const select = byId("location-filter");
-  const previous = selectedDistrict;
-  select.innerHTML = `<option value="">All UP districts</option>${UP_DISTRICTS.map((district) => `<option value="${escapeHTML(district)}">${escapeHTML(district)}</option>`).join("")}`;
-  if (UP_DISTRICTS.includes(previous)) select.value = previous;
-  else selectedDistrict = "";
+  const previous = selectedLocality;
+  const localities = new Map(
+    [...TAPPAL_LOCALITIES, ...businesses.filter((business) => business.district === "Tappal").map((business) => business.area)]
+      .filter((locality) => String(locality || "").trim())
+      .map((locality) => [normalizeLocality(locality), String(locality).trim()])
+  );
+  const options = [...localities.values()].sort((a, b) => a.localeCompare(b));
+  select.innerHTML = `<option value="">All Tappal localities</option>${options.map((locality) => `<option value="${escapeHTML(locality)}">${escapeHTML(locality)}</option>`).join("")}`;
+  if (localities.has(normalizeLocality(previous))) select.value = localities.get(normalizeLocality(previous));
+  else selectedLocality = "";
 }
 
-function renderDistrictOptions() {
-  const select = document.querySelector('#store-form select[name="district"]');
-  select.innerHTML = `<option value="" selected disabled>Choose a district</option>${UP_DISTRICTS.map((district) => `<option value="${escapeHTML(district)}">${escapeHTML(district)}</option>`).join("")}`;
+function normalizeLocality(locality) {
+  return String(locality || "").trim().toLocaleLowerCase();
+}
+
+function renderLocalitySuggestions() {
+  byId("tappal-locality-options").innerHTML = TAPPAL_LOCALITIES
+    .map((locality) => `<option value="${escapeHTML(locality)}"></option>`)
+    .join("");
 }
 
 function renderFeatures() {
@@ -597,7 +622,6 @@ function fillStoreForm() {
     return;
   }
   for (const key of ["name", "category", "phone", "upi_id", "area", "tagline"]) form.elements[key].value = ownBusiness[key] || "";
-  form.elements.district.value = ownBusiness.district || inferDistrict(ownBusiness.area);
   form.elements.is_active.checked = ownBusiness.is_active;
 }
 
@@ -630,8 +654,6 @@ async function saveStore(event) {
     const phone = String(data.get("phone")).trim();
     const upiId = String(data.get("upi_id")).trim();
     if (!validUpiId(upiId)) throw new Error("Enter a valid UPI ID, for example name@upi.");
-    const district = String(data.get("district") || "");
-    if (!UP_DISTRICTS.includes(district)) throw new Error("Choose a district in Uttar Pradesh.");
     const logoUrl = await uploadImage(data.get("logo_file"), "logo");
     const coverUrl = await uploadImage(data.get("cover_file"), "cover");
     const qrUrl = await uploadImage(data.get("qr_file"), "qr");
@@ -639,7 +661,7 @@ async function saveStore(event) {
       owner_id: currentUser.id,
       name,
       category: String(data.get("category")),
-      district,
+      district: "Tappal",
       phone,
       upi_id: upiId,
       area: String(data.get("area")).trim(),
@@ -821,7 +843,7 @@ async function updateOrder(event) {
 }
 
 function start() {
-  renderDistrictOptions();
+  renderLocalitySuggestions();
   render();
   byId("setup-notice").hidden = backendConfigured && Boolean(supabaseClient);
   if (backendConfigured && !supabaseClient) {
@@ -890,7 +912,7 @@ byId("cart-content").addEventListener("click", (event) => {
 byId("clear-filters").addEventListener("click", () => {
   searchTerm = "";
   activeCategory = "";
-  selectedDistrict = "";
+  selectedLocality = "";
   showFavoritesOnly = false;
   byId("search-input").value = "";
   byId("location-filter").value = "";
@@ -898,7 +920,7 @@ byId("clear-filters").addEventListener("click", () => {
 });
 byId("search-button").addEventListener("click", () => byId("businesses").scrollIntoView({ behavior: "smooth" }));
 byId("location-filter").addEventListener("change", (event) => {
-  selectedDistrict = event.target.value;
+  selectedLocality = event.target.value;
   renderBusinesses();
 });
 byId("sort-select").addEventListener("change", renderBusinesses);

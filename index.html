@@ -23,7 +23,7 @@
   <body>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Bazaaro home"><img src="assets/bazaaro-logo.png" alt="Bazaaro" /></a>
-      <label class="header-location"><span aria-hidden="true">⌖</span><select id="location-filter" aria-label="Filter by Uttar Pradesh district"><option value="">All UP districts</option></select></label>
+      <label class="header-location"><span aria-hidden="true">⌖</span><select id="location-filter" aria-label="Filter by Tappal village or locality"><option value="">All Tappal localities</option></select></label>
       <div class="top-actions">
         <button class="button button-outline" id="list-business-top"><span aria-hidden="true">⌂</span> List your shop</button>
         <button class="button button-outline" id="merchant-button"><span aria-hidden="true">♙</span> Sign in</button>
@@ -143,10 +143,10 @@
           <div class="form-grid">
             <label>Business name<input name="name" required maxlength="80" /></label>
             <label>Category<select name="category" required><option>Food</option><option>Groceries</option><option>Bakery</option><option>Fashion</option><option>Electronics</option><option>Beauty</option><option>Fruits</option><option>Services</option><option>Other</option></select></label>
-            <label>Uttar Pradesh district<select name="district" required><option value="" selected disabled>Choose a district</option></select></label>
             <label>Contact number<input name="phone" type="tel" required maxlength="24" /></label>
             <label>UPI ID<input name="upi_id" required maxlength="80" placeholder="yourname@upi" /></label>
-            <label class="full-field">Locality, town or full address<input name="area" required maxlength="100" placeholder="e.g. Gomti Nagar, Lucknow" /></label>
+            <label class="full-field">Village or locality in Tappal, Aligarh<input name="area" list="tappal-locality-options" required maxlength="100" placeholder="Choose a suggestion or type another village" /></label>
+            <datalist id="tappal-locality-options"></datalist>
             <label class="full-field">Short description<input name="tagline" maxlength="120" placeholder="What makes your business special?" /></label>
             <label>Logo image<input name="logo_file" type="file" accept="image/*" /></label>
             <label>Storefront image<input name="cover_file" type="file" accept="image/*" /></label>
