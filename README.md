@@ -13,6 +13,8 @@ Bazaaro is a neighbourhood marketplace starter. Once connected to Supabase, merc
 
 After setup, merchants use **List your business → Create a merchant account**. Customers can browse without an account. No application server or package installation is required.
 
+If storefront saving shows `invalid regular expression: invalid repetition count(s)`, run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) once in Supabase SQL Editor, then try saving again.
+
 ## Features
 
 - Shared business and product catalogue backed by Supabase.

@@ -7,7 +7,10 @@ create table if not exists public.businesses (
   area text not null check (char_length(area) between 2 and 100),
   tagline text not null default '' check (char_length(tagline) <= 120),
   phone text not null check (char_length(phone) between 8 and 24),
-  upi_id text not null check (upi_id ~ '^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$'),
+  upi_id text not null check (
+    char_length(upi_id) between 5 and 80
+    and upi_id ~ '^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$'
+  ),
   logo_url text,
   cover_url text,
   qr_url text,
