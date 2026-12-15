@@ -1,27 +1,40 @@
 # Bazaaro
 
-Bazaaro is a neighbourhood marketplace demo for discovering local shops, restaurants, services and products.
+Bazaaro is a neighbourhood marketplace starter. Once connected to Supabase, merchants can sign up, publish a storefront, upload images, manage products and track orders. Customers can search listings, place an order, then pay the merchant directly by UPI or QR.
 
-## Run locally
+## One-time setup
 
-Open `index.html` in a browser, or serve this folder with any static web server:
+1. Create a Supabase project.
+2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). This creates the tables, row-level security policies, order RPC and public image bucket.
+3. In **Project Settings → API**, copy the Project URL and the `anon`/publishable public key into [`supabase-config.js`](supabase-config.js). These are browser-side public values; **never put a service-role key in this file**.
+4. In Supabase **Authentication → URL Configuration**, set the site URL to your deployed site and add its URL to the redirect allow-list. Keep email confirmation enabled; merchants confirm their email before signing in.
+5. In the GitHub repository, open **Settings → Pages**, select **GitHub Actions** as the build and deployment source. The included workflow deploys the site on pushes to `main`. GitHub Pages availability for a private repository depends on your GitHub plan; if it is unavailable, deploy the same static files with another static host.
+6. Replace `REPLACE_WITH_YOUR_CONTACT_EMAIL` in [`privacy.html`](privacy.html) with the email you use for marketplace privacy requests. Review the notice for your local legal requirements.
+
+After setup, merchants use **List your business → Create a merchant account**. Customers can browse without an account. No application server or package installation is required.
+
+## Features
+
+- Shared business and product catalogue backed by Supabase.
+- Merchant email/password sign-up and sign-in; one storefront per account.
+- Merchant dashboard for editing a public storefront and area, publishing/hiding products, uploading images and managing order/payment statuses.
+- Customer basket, delivery details and persistent order creation. Product prices and order totals are calculated by the database, not trusted from the browser.
+- Direct merchant UPI intent and optional QR; order details can also be sent to the merchant through WhatsApp.
+- Row-level security restricts merchant data changes and order access. The browser only uses the public anon key.
+- GitHub Pages deployment workflow.
+
+## Payments and operational limits
+
+Bazaaro does not collect money, store payment credentials or verify UPI transactions. Payment goes directly to the merchant. The merchant must check their UPI app and manually mark a payment as confirmed. Orders are not automatically refunded, dispatched or synced to inventory. The current merchant model lets each account manage one storefront, and new storefronts are visible immediately when published; there is no central moderation queue or anti-spam review yet.
+
+Before a public commercial launch, configure abuse controls and a moderation process, test Supabase policies in your own project, add support/terms and any locally required privacy or consumer disclosures, and consider a payment provider if you need automatic payment confirmation. Do not collect UPI PINs, card details, or bank passwords.
+
+## Local preview
+
+Without Supabase settings, the site shows sample listings for preview. They are local demo data and aren't shared with customers; checkout is intentionally disabled so the sample UPI details cannot receive real payments. To serve the files locally:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
-
-## What works in this demo
-
-- Search by business, category or product, and browse category filters.
-- Add products from one business to a basket, adjust quantities and see the total.
-- Open a UPI payment intent addressed to the listed business, optionally show its QR image, and send the order details to the business over WhatsApp.
-- Add a business listing with contact number, UPI ID, optional logo/QR image URLs and products in `Name | Price | Image URL` format.
-- Business listings and basket contents are stored in the current browser using local storage.
-
-The sample businesses and products are illustrative demo data. Images use remote Unsplash URLs.
-
-## Important: demo, not a production marketplace
-
-This is a static front-end prototype. A business listing is only visible in the browser where it was created; there is no shared database, account system, order management, inventory sync or payment verification. UPI payments are initiated directly to the merchant and Bazaaro does not collect or verify them. Before serving real customers, connect a secure backend and merchant onboarding, add consent/privacy and moderation controls, and verify orders and payments through an appropriate payment provider. Never collect UPI PINs or other payment credentials.
+Then open `http://localhost:8000`.

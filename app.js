@@ -1,20 +1,19 @@
 const image = (id, width = 720) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=80`;
-
 const demoBusinesses = [
   {
     id: "momo-house", name: "Momo House", category: "Food & Drinks", tagline: "Little parcels of happiness",
-    rating: "4.8", time: "20–30 min", phone: "+919876543210", upi: "momohouse@upi",
-    image: image("photo-1563245339-ccf4e3b2b94c"), logo: "🥟",
+    rating: "4.8", time: "20–30 min", phone: "+919876543210", upi_id: "momohouse@upi",
+    cover_url: image("photo-1563245339-ccf4e3b2b94c"), logo_url: "🥟",
     products: [
-      { id: "steamed-momos", name: "Steamed Veg Momos", price: 100, image: image("photo-1563245339-ccf4e3b2b94c", 140), emoji: "🥟" },
+      { id: "steamed-momos", name: "Steamed Veg Momos", price: 100, image_url: image("photo-1563245339-ccf4e3b2b94c", 140), emoji: "🥟" },
       { id: "chilli-momos", name: "Chilli Paneer Momos", price: 140, emoji: "🌶️" },
       { id: "masala-chai", name: "Masala Chai", price: 35, emoji: "☕" }
     ]
   },
   {
     id: "arun-kirana", name: "Arun Kirana Store", category: "Grocery", tagline: "Everyday essentials, close by",
-    rating: "4.7", time: "15–25 min", phone: "+919876543211", upi: "arunkirana@upi",
-    image: image("photo-1604719312566-8912e9c8a213"), logo: "🛒",
+    rating: "4.7", time: "15–25 min", phone: "+919876543211", upi_id: "arunkirana@upi",
+    cover_url: image("photo-1604719312566-8912e9c8a213"), logo_url: "🛒",
     products: [
       { id: "alphonso-mangoes", name: "Fresh Mangoes (1 kg)", price: 120, emoji: "🥭" },
       { id: "farm-eggs", name: "Farm Eggs (6 pcs)", price: 60, emoji: "🥚" },
@@ -23,8 +22,8 @@ const demoBusinesses = [
   },
   {
     id: "the-daily-bread", name: "The Daily Bread", category: "Food & Drinks", tagline: "Baked fresh every morning",
-    rating: "4.9", time: "20–35 min", phone: "+919876543212", upi: "dailybread@upi",
-    image: image("photo-1509440159596-0249088772ff"), logo: "🥐",
+    rating: "4.9", time: "20–35 min", phone: "+919876543212", upi_id: "dailybread@upi",
+    cover_url: image("photo-1509440159596-0249088772ff"), logo_url: "🥐",
     products: [
       { id: "butter-croissant", name: "Butter Croissant", price: 85, emoji: "🥐" },
       { id: "sourdough", name: "Sourdough Loaf", price: 180, emoji: "🍞" },
@@ -33,8 +32,8 @@ const demoBusinesses = [
   },
   {
     id: "gulmohar-boutique", name: "Gulmohar Boutique", category: "Fashion", tagline: "Thoughtful finds, made local",
-    rating: "4.6", time: "Pickup available", phone: "+919876543213", upi: "gulmohar@upi",
-    image: image("photo-1483985988355-763728e1935b"), logo: "🧵",
+    rating: "4.6", time: "Pickup available", phone: "+919876543213", upi_id: "gulmohar@upi",
+    cover_url: image("photo-1483985988355-763728e1935b"), logo_url: "🧵",
     products: [
       { id: "cotton-dupatta", name: "Handloom Cotton Dupatta", price: 650, emoji: "🧣" },
       { id: "tote-bag", name: "Printed Tote Bag", price: 320, emoji: "👜" },
@@ -43,8 +42,8 @@ const demoBusinesses = [
   },
   {
     id: "green-thumb", name: "Green Thumb Nursery", category: "Home & Living", tagline: "A little more green at home",
-    rating: "4.8", time: "Pickup available", phone: "+919876543214", upi: "greenthumb@upi",
-    image: image("photo-1416879595882-3373a0480b5b"), logo: "🪴",
+    rating: "4.8", time: "Pickup available", phone: "+919876543214", upi_id: "greenthumb@upi",
+    cover_url: image("photo-1416879595882-3373a0480b5b"), logo_url: "🪴",
     products: [
       { id: "money-plant", name: "Money Plant", price: 180, emoji: "🪴" },
       { id: "terracotta-pot", name: "Terracotta Planter", price: 140, emoji: "🏺" },
@@ -53,8 +52,8 @@ const demoBusinesses = [
   },
   {
     id: "sana-salon", name: "Sana's Beauty Studio", category: "Services", tagline: "A little time just for you",
-    rating: "4.7", time: "Book a slot", phone: "+919876543215", upi: "sana.beauty@upi",
-    image: image("photo-1560066984-138dadb4c035"), logo: "✂️",
+    rating: "4.7", time: "Book a slot", phone: "+919876543215", upi_id: "sana.beauty@upi",
+    cover_url: image("photo-1560066984-138dadb4c035"), logo_url: "✂️",
     products: [
       { id: "haircut", name: "Haircut & Styling", price: 350, emoji: "💇‍♀️" },
       { id: "manicure", name: "Classic Manicure", price: 280, emoji: "💅" },
@@ -64,19 +63,29 @@ const demoBusinesses = [
 ];
 
 const categories = ["All", "Food & Drinks", "Grocery", "Fashion", "Services", "Home & Living"];
-const STORAGE_KEY = "bazaaro.businesses.v1";
-const CART_KEY = "bazaaro.cart.v1";
-let businesses = readStorage(STORAGE_KEY, demoBusinesses);
+const CART_KEY = "bazaaro.cart.v2";
+const config = window.BAZAARO_SUPABASE_CONFIG || {};
+const backendConfigured = Boolean(config.url && config.anonKey);
+const supabaseClient = backendConfigured && window.supabase?.createClient
+  ? window.supabase.createClient(config.url, config.anonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  })
+  : null;
+
+let businesses = backendConfigured ? [] : demoBusinesses;
 let cart = readStorage(CART_KEY, []);
+let currentUser = null;
+let ownBusiness = null;
 let activeCategory = "All";
 let searchTerm = "";
+let authMode = "login";
 let toastTimer;
 
 const byId = (id) => document.getElementById(id);
-const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
-const money = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
+const money = (amount) => `₹${Number(amount).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 function readStorage(key, fallback) {
   try {
@@ -87,26 +96,72 @@ function readStorage(key, fallback) {
   }
 }
 
-function persist() {
+function persistCart() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(businesses));
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
   } catch {
-    showToast("Couldn't save changes in this browser. Check available storage.");
+    showToast("Couldn't save your basket in this browser.");
   }
 }
 
+function showToast(message) {
+  const toast = byId("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
 function safeImage(url, fallbackEmoji) {
-  if (!url) return `<span aria-hidden="true">${escapeHTML(fallbackEmoji || "🏪")}</span>`;
-  return `<img src="${escapeHTML(url)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent='${escapeHTML(fallbackEmoji || "🏪")}'">`;
+  if (!url) return `<span class="manager-emoji" aria-hidden="true">${escapeHTML(fallbackEmoji || "🏪")}</span>`;
+  return `<img src="${escapeHTML(url)}" alt="" loading="lazy" data-fallback="${escapeHTML(fallbackEmoji || "🏪")}">`;
+}
+
+document.addEventListener("error", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLImageElement) || !target.dataset.fallback) return;
+  const replacement = document.createElement("span");
+  replacement.className = "manager-emoji";
+  replacement.setAttribute("aria-hidden", "true");
+  replacement.textContent = target.dataset.fallback;
+  target.replaceWith(replacement);
+}, true);
+
+function normalizeBusiness(row) {
+  return {
+    ...row,
+    upi_id: row.upi_id || row.upi || "",
+    cover_url: row.cover_url || row.image || "",
+    logo_url: row.logo_url || row.logo || "",
+    qr_url: row.qr_url || row.qr || "",
+    products: (row.products || []).filter((product) => product.is_active !== false).map((product) => ({
+      ...product,
+      image_url: product.image_url || product.image || "",
+      price: Number(product.price)
+    }))
+  };
+}
+
+async function loadBusinesses() {
+  if (!supabaseClient) {
+    businesses = demoBusinesses;
+    return;
+  }
+  const { data, error } = await supabaseClient
+    .from("businesses")
+    .select("*, products(*)")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  businesses = (data || []).map(normalizeBusiness);
 }
 
 function filteredBusinesses() {
   const query = searchTerm.trim().toLocaleLowerCase();
   return businesses.filter((business) => {
     const categoryMatches = activeCategory === "All" || business.category === activeCategory;
-    const queryMatches = !query || [business.name, business.category, business.tagline, ...business.products.map((product) => product.name)]
-      .some((value) => value.toLocaleLowerCase().includes(query));
+    const queryMatches = !query || [business.name, business.category, business.area, business.tagline, ...business.products.map((product) => product.name)]
+      .some((value) => String(value || "").toLocaleLowerCase().includes(query));
     return categoryMatches && queryMatches;
   });
 }
@@ -132,19 +187,24 @@ function renderFeatures() {
 }
 
 function businessCard(business) {
+  const cover = business.cover_url
+    ? `<img src="${escapeHTML(business.cover_url)}" alt="${escapeHTML(business.name)} storefront" loading="lazy" data-fallback="🏪">`
+    : `<div class="business-cover-fallback" aria-hidden="true">🏪</div>`;
+  const logo = business.logo_url?.startsWith("http")
+    ? safeImage(business.logo_url, "🏪")
+    : escapeHTML(business.logo_url || "🏪");
   return `
     <article class="business-card">
-      <div class="business-cover">
-        <img src="${escapeHTML(business.image || "")}" alt="${escapeHTML(business.name)} storefront" loading="lazy" onerror="this.style.display='none'">
+      <div class="business-cover">${cover}
         <span class="business-tag">${escapeHTML(business.category)}</span>
-        <span class="business-logo">${business.logo?.startsWith("http") ? safeImage(business.logo, "🏪") : escapeHTML(business.logo || "🏪")}</span>
+        <span class="business-logo">${logo}</span>
       </div>
       <div class="business-details">
         <div class="business-title-row"><h3>${escapeHTML(business.name)}</h3><span class="rating"><span>★</span> ${escapeHTML(business.rating || "New")}</span></div>
-        <p class="business-meta">${escapeHTML(business.tagline || "Local business")} · ${escapeHTML(business.time || "Contact to enquire")}</p>
+        <p class="business-meta">${business.area ? `${escapeHTML(business.area)} · ` : ""}${escapeHTML(business.tagline || "Local business")} · ${escapeHTML(business.time || "Contact to enquire")}</p>
         <div class="product-list">${business.products.slice(0, 3).map((product) => `
           <div class="product-row">
-            <div class="product-info"><span class="product-thumb">${product.image ? safeImage(product.image, product.emoji) : `<span aria-hidden="true">${escapeHTML(product.emoji || "🛍️")}</span>`}</span>
+            <div class="product-info"><span class="product-thumb">${product.image_url ? safeImage(product.image_url, "🛍️") : `<span aria-hidden="true">${escapeHTML(product.emoji || "🛍️")}</span>`}</span>
               <span><span class="product-name">${escapeHTML(product.name)}</span><span class="product-price">${money(product.price)}</span></span></div>
             <button class="add-button" type="button" aria-label="Add ${escapeHTML(product.name)} to basket" data-add="${escapeHTML(business.id)}:${escapeHTML(product.id)}">+</button>
           </div>`).join("")}</div>
@@ -168,14 +228,6 @@ function render() {
   byId("year").textContent = new Date().getFullYear();
 }
 
-function showToast(message) {
-  const toast = byId("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-}
-
 function openLayer(id) {
   byId("overlay").hidden = false;
   const panel = byId(id);
@@ -194,8 +246,7 @@ function closeLayers() {
   byId("overlay").hidden = true;
   byId("cart-drawer").classList.remove("open");
   byId("cart-drawer").setAttribute("aria-hidden", "true");
-  byId("business-modal").hidden = true;
-  byId("payment-modal").hidden = true;
+  ["auth-modal", "manager-modal", "checkout-modal", "payment-modal"].forEach((id) => { byId(id).hidden = true; });
   document.body.style.overflow = "";
 }
 
@@ -203,32 +254,21 @@ function addToCart(businessId, productId) {
   const business = businesses.find((item) => item.id === businessId);
   const product = business?.products.find((item) => item.id === productId);
   if (!business || !product) return;
-  const currentBusinessId = cart[0]?.businessId;
-  if (currentBusinessId && currentBusinessId !== businessId) {
-    const currentBusiness = businesses.find((item) => item.id === currentBusinessId);
-    const confirmed = window.confirm(`Your basket has items from ${currentBusiness?.name || "another business"}. Clear it and add items from ${business.name}?`);
-    if (!confirmed) return;
+  const existingBusinessId = cart[0]?.businessId;
+  if (existingBusinessId && existingBusinessId !== businessId) {
+    const existingBusiness = businesses.find((item) => item.id === existingBusinessId);
+    if (!window.confirm(`Your basket has items from ${existingBusiness?.name || "another business"}. Clear it and add items from ${business.name}?`)) return;
     cart = [];
   }
   const existing = cart.find((item) => item.productId === productId);
   if (existing) existing.quantity += 1;
   else cart.push({ businessId, productId, quantity: 1 });
-  persist();
+  persistCart();
   render();
   showToast(`${product.name} added to your basket`);
 }
 
-function changeQuantity(productId, delta) {
-  const item = cart.find((entry) => entry.productId === productId);
-  if (!item) return;
-  item.quantity += delta;
-  if (item.quantity <= 0) cart = cart.filter((entry) => entry.productId !== productId);
-  persist();
-  render();
-  renderCart();
-}
-
-function cartDetails() {
+function getCartDetails() {
   const business = businesses.find((item) => item.id === cart[0]?.businessId);
   const items = cart.map((entry) => {
     const product = business?.products.find((item) => item.id === entry.productId);
@@ -238,50 +278,66 @@ function cartDetails() {
 }
 
 function renderCart() {
-  const { business, items, total } = cartDetails();
+  const { business, items, total } = getCartDetails();
   const content = byId("cart-content");
   const footer = byId("cart-footer");
-  if (!items.length) {
+  if (!items.length || !business) {
     content.innerHTML = `<div class="cart-empty"><span>🛍️</span>Your basket is waiting for something lovely.<br>Explore local businesses and add a few favourites.</div>`;
     footer.hidden = true;
     return;
   }
   content.innerHTML = `<p class="cart-shop-label">Ordering from ${escapeHTML(business.name)}</p>${items.map((item) => `
-    <div class="cart-item"><span class="product-thumb">${item.image ? safeImage(item.image, item.emoji) : `<span>${escapeHTML(item.emoji || "🛍️")}</span>`}</span>
+    <div class="cart-item"><span class="product-thumb">${item.image_url ? safeImage(item.image_url, "🛍️") : `<span>${escapeHTML(item.emoji || "🛍️")}</span>`}</span>
       <span class="cart-item-main"><strong>${escapeHTML(item.name)}</strong><small>${money(item.price)} each</small></span>
       <span class="quantity-control"><button type="button" aria-label="Remove one ${escapeHTML(item.name)}" data-qty="${escapeHTML(item.id)}:-1">−</button><span>${item.quantity}</span><button type="button" aria-label="Add one ${escapeHTML(item.name)}" data-qty="${escapeHTML(item.id)}:1">+</button></span>
     </div>`).join("")}`;
   footer.hidden = false;
-  footer.innerHTML = `<div class="subtotal-row"><span>Subtotal</span><strong>${money(total)}</strong></div><button class="button button-dark" id="checkout-button">Continue to payment <span aria-hidden="true">→</span></button>`;
-  byId("checkout-button").addEventListener("click", openPayment);
+  footer.innerHTML = `<div class="subtotal-row"><span>Subtotal</span><strong>${money(total)}</strong></div><button class="button button-dark" id="checkout-button">Continue to checkout <span aria-hidden="true">→</span></button>`;
+  byId("checkout-button").addEventListener("click", openCheckout);
+}
+
+function changeQuantity(productId, delta) {
+  const item = cart.find((entry) => entry.productId === productId);
+  if (!item) return;
+  item.quantity += delta;
+  if (item.quantity <= 0) cart = cart.filter((entry) => entry.productId !== productId);
+  persistCart();
+  render();
+  renderCart();
 }
 
 function validUpiId(upi) {
   return /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(upi || "");
 }
 
-function openPayment() {
-  const { business, items, total } = cartDetails();
+function openCheckout() {
+  const { business, items, total } = getCartDetails();
   if (!business || !items.length) return;
-  if (!validUpiId(business.upi)) {
+  if (!validUpiId(business.upi_id)) {
     showToast("This business hasn't added a valid UPI ID yet.");
     return;
   }
+  byId("checkout-store").textContent = `${business.name} · Basket total ${money(total)}`;
+  closeLayers();
+  openLayer("checkout-modal");
+}
+
+function showPayment(business, total, items, orderId) {
   const paymentLink = new URL("upi://pay");
-  paymentLink.searchParams.set("pa", business.upi);
+  paymentLink.searchParams.set("pa", business.upi_id);
   paymentLink.searchParams.set("pn", business.name);
-  paymentLink.searchParams.set("am", total.toFixed(2));
+  paymentLink.searchParams.set("am", Number(total).toFixed(2));
   paymentLink.searchParams.set("cu", "INR");
-  paymentLink.searchParams.set("tn", `Bazaaro order: ${items.map((item) => `${item.quantity} ${item.name}`).join(", ")}`.slice(0, 120));
-  const orderMessage = `Hi ${business.name}! I'd like to order:\n${items.map((item) => `${item.quantity} × ${item.name} — ${money(item.price * item.quantity)}`).join("\n")}\nTotal: ${money(total)}`;
+  paymentLink.searchParams.set("tn", `Bazaaro order ${orderId || ""}`.slice(0, 120));
   const phone = (business.phone || "").replace(/\D/g, "");
-  const paymentBody = byId("payment-body");
-  byId("payment-store").textContent = business.name;
-  paymentBody.innerHTML = `
-    ${business.qr ? `<img class="payment-qr" src="${escapeHTML(business.qr)}" alt="UPI QR code for ${escapeHTML(business.name)}" onerror="this.hidden=true">` : ""}
-    <p class="payment-caption">${business.qr ? "Scan the shop's QR with any UPI app, or" : "Pay securely through your UPI app."}</p>
+  const orderMessage = `Hi ${business.name}! I placed Bazaaro order ${orderId ? `#${orderId.slice(0, 8)}` : ""}:\n${items.map((item) => `${item.quantity} × ${item.name} — ${money(item.price * item.quantity)}`).join("\n")}\nTotal: ${money(total)}\nPlease confirm the order and payment.`;
+  byId("payment-store").textContent = `${business.name}${orderId ? ` · Order #${orderId.slice(0, 8)}` : ""}`;
+  byId("payment-body").innerHTML = `
+    ${business.qr_url ? `<img class="payment-qr" src="${escapeHTML(business.qr_url)}" alt="UPI QR code for ${escapeHTML(business.name)}" data-fallback="QR unavailable">` : ""}
+    ${orderId ? `<p class="payment-confirmation">Order saved. The business will see it in its Bazaaro dashboard. Payment confirmation happens directly with the merchant.</p>` : ""}
+    <p class="payment-caption">${business.qr_url ? "Scan the shop's QR with any UPI app, or" : "Pay directly to the merchant through your UPI app."}</p>
     <div class="payment-total">${money(total)}</div>
-    <p class="payment-caption">Payment goes directly to <strong>${escapeHTML(business.name)}</strong>. Confirm your order with the business after paying.</p>
+    <p class="payment-caption">Bazaaro does not collect or verify UPI payments. Confirm payment with the business.</p>
     <div class="payment-actions">
       <a class="button button-dark" href="${escapeHTML(paymentLink.toString())}">Pay with UPI <span aria-hidden="true">↗</span></a>
       ${phone ? `<a class="button button-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/${escapeHTML(phone)}?text=${encodeURIComponent(orderMessage)}">Send order on WhatsApp</a>` : ""}
@@ -289,23 +345,400 @@ function openPayment() {
   openLayer("payment-modal");
 }
 
-function parseProducts(input) {
-  return input.split("\n").map((line) => line.trim()).filter(Boolean).map((line, index) => {
-    const [name, rawPrice, imageUrl = ""] = line.split("|").map((part) => part.trim());
-    const price = Number(rawPrice);
-    if (!name || !Number.isFinite(price) || price <= 0) throw new Error(`Line ${index + 1}: enter a product name and a price greater than zero.`);
-    if (imageUrl && !isValidHttpUrl(imageUrl)) throw new Error(`Line ${index + 1}: product image must be a valid https:// or http:// URL.`);
-    return { id: `product-${Date.now()}-${index}`, name, price, image: imageUrl, emoji: "🛍️" };
+async function placeOrder(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const errorNode = byId("checkout-error");
+  errorNode.textContent = "";
+  const { business, items, total } = getCartDetails();
+  if (!business || !items.length) return;
+  if (!supabaseClient) {
+    errorNode.textContent = "This is preview mode. Connect Supabase before accepting real orders or payments.";
+    return;
+  }
+  const data = new FormData(form);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const { data: result, error } = await supabaseClient.rpc("place_order", {
+      p_business_id: business.id,
+      p_customer_name: String(data.get("customer_name")).trim(),
+      p_customer_phone: String(data.get("customer_phone")).trim(),
+      p_delivery_address: String(data.get("delivery_address")).trim(),
+      p_notes: String(data.get("notes") || "").trim(),
+      p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity }))
+    });
+    if (error) throw error;
+    const order = Array.isArray(result) ? result[0] : result;
+    if (!order?.order_id || !Number.isFinite(Number(order.order_total))) throw new Error("Order was saved but the server didn't return its payment total.");
+    cart = [];
+    persistCart();
+    render();
+    form.reset();
+    closeLayers();
+    showPayment(business, Number(order.order_total), items, order.order_id);
+  } catch (error) {
+    errorNode.textContent = `Couldn't place the order: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  byId("auth-title").textContent = signup ? "Create merchant account" : "Merchant login";
+  byId("auth-subtitle").textContent = signup ? "Create an account to list and manage your business." : "Manage your storefront and orders.";
+  byId("auth-submit").textContent = signup ? "Create account" : "Log in";
+  byId("auth-switch").innerHTML = signup
+    ? `Already have an account? <button type="button" class="inline-button" id="auth-toggle">Log in</button>`
+    : `New to Bazaaro? <button type="button" class="inline-button" id="auth-toggle">Create a merchant account</button>`;
+  byId("auth-form").elements.password.autocomplete = signup ? "new-password" : "current-password";
+  byId("auth-error").textContent = "";
+}
+
+function showAuth(mode = "login") {
+  if (!supabaseClient) {
+    showToast("Connect your Supabase project first. See the setup guide below.");
+    byId("setup-notice").hidden = false;
+    byId("setup-notice").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  setAuthMode(mode);
+  openLayer("auth-modal");
+}
+
+function updateMerchantButton() {
+  byId("merchant-button").textContent = currentUser ? "My dashboard" : "Merchant login";
+}
+
+async function handleAuth(event) {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const email = String(data.get("email")).trim();
+  const password = String(data.get("password"));
+  const button = byId("auth-submit");
+  byId("auth-error").textContent = "";
+  button.disabled = true;
+  try {
+    const result = authMode === "signup"
+      ? await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split(/[?#]/)[0] } })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (authMode === "signup" && !result.data.session) {
+      setAuthMode("login");
+      byId("auth-error").textContent = "Account created. Check your email to confirm it, then log in to create your storefront.";
+      return;
+    }
+    if (result.data.session) {
+      currentUser = result.data.session.user;
+      updateMerchantButton();
+      closeLayers();
+      await openManager();
+    }
+  } catch (error) {
+    byId("auth-error").textContent = error.message || "Couldn't authenticate this account.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function setManagerTab(tab) {
+  document.querySelectorAll(".manager-tab").forEach((button) => {
+    const selected = button.dataset.managerTab === tab;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  ["store", "products", "orders"].forEach((name) => {
+    byId(`manager-${name}`).hidden = name !== tab;
   });
 }
 
-function isValidHttpUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
+async function openManager() {
+  if (!currentUser) return showAuth("login");
+  byId("manager-subtitle").textContent = currentUser.email || "Merchant account";
+  byId("merchant-email").textContent = currentUser.email || "";
+  openLayer("manager-modal");
+  setManagerTab("store");
+  await loadOwnBusiness();
+}
+
+async function loadOwnBusiness() {
+  ownBusiness = null;
+  if (!supabaseClient || !currentUser) return;
+  const { data, error } = await supabaseClient.from("businesses").select("*").eq("owner_id", currentUser.id).maybeSingle();
+  if (error) {
+    byId("store-error").textContent = `Couldn't load your storefront: ${error.message}`;
+    return;
   }
+  ownBusiness = data;
+  fillStoreForm();
+  byId("manager-products").classList.toggle("needs-store", !ownBusiness);
+  byId("manager-orders").classList.toggle("needs-store", !ownBusiness);
+  if (ownBusiness) {
+    await Promise.all([loadManagerProducts(), loadManagerOrders()]);
+  } else {
+    byId("manager-product-list").innerHTML = `<p class="manager-empty">Create your storefront first, then add products here.</p>`;
+    byId("manager-order-list").innerHTML = `<p class="manager-empty">Your orders will appear here after you publish your storefront.</p>`;
+  }
+}
+
+function fillStoreForm() {
+  const form = byId("store-form");
+  if (!form) return;
+  if (!ownBusiness) {
+    form.reset();
+    form.elements.is_active.checked = true;
+    return;
+  }
+  for (const key of ["name", "category", "phone", "upi_id", "area", "tagline"]) form.elements[key].value = ownBusiness[key] || "";
+  form.elements.is_active.checked = ownBusiness.is_active;
+}
+
+async function uploadImage(file, kind) {
+  if (!file || file.size === 0) return null;
+  if (!file.type.startsWith("image/") || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Use a JPG, PNG or WebP image.");
+  }
+  if (file.size > 5 * 1024 * 1024) throw new Error("Images must be 5 MB or smaller.");
+  const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-").slice(-80);
+  const path = `${currentUser.id}/${ownBusiness?.id || "new"}/${kind}-${crypto.randomUUID()}-${safeName}`;
+  const { error } = await supabaseClient.storage.from("business-media").upload(path, file, {
+    cacheControl: "3600", upsert: false, contentType: file.type
+  });
+  if (error) throw error;
+  const { data } = supabaseClient.storage.from("business-media").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+async function saveStore(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const errorNode = byId("store-error");
+  errorNode.textContent = "";
+  const data = new FormData(form);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const name = String(data.get("name")).trim();
+    const phone = String(data.get("phone")).trim();
+    const upiId = String(data.get("upi_id")).trim();
+    if (!validUpiId(upiId)) throw new Error("Enter a valid UPI ID, for example name@upi.");
+    const logoUrl = await uploadImage(data.get("logo_file"), "logo");
+    const coverUrl = await uploadImage(data.get("cover_file"), "cover");
+    const qrUrl = await uploadImage(data.get("qr_file"), "qr");
+    const record = {
+      owner_id: currentUser.id,
+      name,
+      category: String(data.get("category")),
+      phone,
+      upi_id: upiId,
+      area: String(data.get("area")).trim(),
+      tagline: String(data.get("tagline") || "").trim(),
+      logo_url: logoUrl || ownBusiness?.logo_url || null,
+      cover_url: coverUrl || ownBusiness?.cover_url || null,
+      qr_url: qrUrl || ownBusiness?.qr_url || null,
+      is_active: data.get("is_active") === "on"
+    };
+    const query = ownBusiness
+      ? supabaseClient.from("businesses").update(record).eq("id", ownBusiness.id)
+      : supabaseClient.from("businesses").insert(record);
+    const { data: saved, error } = await query.select().single();
+    if (error) throw error;
+    ownBusiness = saved;
+    await loadBusinesses();
+    render();
+    await Promise.all([loadManagerProducts(), loadManagerOrders()]);
+    showToast("Storefront saved and shared with everyone.");
+  } catch (error) {
+    errorNode.textContent = error.message || "Couldn't save the storefront.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadManagerProducts() {
+  if (!ownBusiness) return;
+  const list = byId("manager-product-list");
+  list.innerHTML = `<p class="manager-empty">Loading products…</p>`;
+  const { data, error } = await supabaseClient.from("products").select("*").eq("business_id", ownBusiness.id).order("created_at", { ascending: false });
+  if (error) {
+    list.innerHTML = `<p class="form-error">Couldn't load products: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+  const products = data || [];
+  list.dataset.products = JSON.stringify(products);
+  if (!products.length) {
+    list.innerHTML = `<p class="manager-empty">No products yet. Add your first product above.</p>`;
+    return;
+  }
+  list.innerHTML = products.map((product) => `
+    <div class="manager-row">
+      ${product.image_url ? safeImage(product.image_url, "🛍️") : `<span class="manager-emoji">🛍️</span>`}
+      <span class="manager-row-main"><strong>${escapeHTML(product.name)} · ${money(product.price)}</strong><small>${escapeHTML(product.description || (product.is_active ? "Available" : "Hidden"))}${product.is_active ? "" : " · Hidden"}</small></span>
+      <span class="manager-row-actions">
+        <button class="small-button" type="button" data-edit-product="${escapeHTML(product.id)}">Edit</button>
+        <button class="small-button" type="button" data-toggle-product="${escapeHTML(product.id)}:${product.is_active ? "off" : "on"}">${product.is_active ? "Hide" : "Publish"}</button>
+      </span>
+    </div>`).join("");
+}
+
+async function loadManagerOrders() {
+  if (!ownBusiness) return;
+  const list = byId("manager-order-list");
+  list.innerHTML = `<p class="manager-empty">Loading orders…</p>`;
+  const { data, error } = await supabaseClient.from("orders")
+    .select("*, order_items(*)")
+    .eq("business_id", ownBusiness.id)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    list.innerHTML = `<p class="form-error">Couldn't load orders: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+  const orders = data || [];
+  byId("order-count").textContent = orders.length ? `(${orders.filter((order) => order.status === "pending").length} new)` : "";
+  if (!orders.length) {
+    list.innerHTML = `<p class="manager-empty">No orders yet. New customer orders will show here.</p>`;
+    return;
+  }
+  const statuses = ["pending", "accepted", "preparing", "ready", "completed", "cancelled"];
+  list.innerHTML = orders.map((order) => {
+    const itemText = (order.order_items || []).map((item) => `${item.quantity} × ${escapeHTML(item.product_name)}`).join(", ");
+    const date = new Date(order.created_at).toLocaleString();
+    return `<article class="manager-row order-row">
+      <span class="manager-row-main"><strong>${money(order.total)} · ${escapeHTML(order.customer_name)}</strong>
+        <small>${escapeHTML(itemText)} · ${escapeHTML(order.customer_phone)} · ${escapeHTML(date)}</small>
+        <small>${escapeHTML(order.delivery_address)}${order.notes ? ` · Note: ${escapeHTML(order.notes)}` : ""}</small>
+        <small>UPI payment: ${order.payment_status === "merchant_confirmed" ? "confirmed by merchant" : "not confirmed"}</small>
+      </span>
+      <span class="manager-row-actions">
+        <select class="order-status" aria-label="Order status" data-order-status="${escapeHTML(order.id)}">${statuses.map((status) => `<option value="${status}"${status === order.status ? " selected" : ""}>${status}</option>`).join("")}</select>
+        ${order.payment_status === "pending" ? `<button class="small-button" type="button" data-mark-paid="${escapeHTML(order.id)}">Mark paid</button>` : ""}
+      </span>
+    </article>`;
+  }).join("");
+}
+
+async function saveProduct(event) {
+  event.preventDefault();
+  if (!ownBusiness) {
+    setManagerTab("store");
+    showToast("Save your storefront before adding products.");
+    return;
+  }
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const errorNode = byId("product-error");
+  errorNode.textContent = "";
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const productId = String(data.get("product_id") || "");
+    const oldProducts = JSON.parse(byId("manager-product-list").dataset.products || "[]");
+    const oldProduct = oldProducts.find((item) => item.id === productId);
+    const imageUrl = await uploadImage(data.get("image_file"), "product");
+    const record = {
+      business_id: ownBusiness.id,
+      name: String(data.get("name")).trim(),
+      description: String(data.get("description") || "").trim(),
+      price: Number(data.get("price")),
+      image_url: imageUrl || oldProduct?.image_url || null,
+      is_active: data.get("is_active") === "on"
+    };
+    const query = productId
+      ? supabaseClient.from("products").update(record).eq("id", productId).eq("business_id", ownBusiness.id)
+      : supabaseClient.from("products").insert(record);
+    const { error } = await query;
+    if (error) throw error;
+    form.reset();
+    form.elements.product_id.value = "";
+    form.elements.is_active.checked = true;
+    byId("cancel-product-edit").hidden = true;
+    await Promise.all([loadManagerProducts(), loadBusinesses()]);
+    render();
+    showToast("Product saved.");
+  } catch (error) {
+    errorNode.textContent = error.message || "Couldn't save the product.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function handleProductAction(event) {
+  const editButton = event.target.closest("[data-edit-product]");
+  const toggleButton = event.target.closest("[data-toggle-product]");
+  const products = JSON.parse(byId("manager-product-list").dataset.products || "[]");
+  if (editButton) {
+    const product = products.find((item) => item.id === editButton.dataset.editProduct);
+    if (!product) return;
+    const form = byId("product-form");
+    for (const key of ["name", "description", "price"]) form.elements[key].value = product[key] ?? "";
+    form.elements.product_id.value = product.id;
+    form.elements.is_active.checked = product.is_active;
+    byId("cancel-product-edit").hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (toggleButton) {
+    const [productId, state] = toggleButton.dataset.toggleProduct.split(":");
+    const { error } = await supabaseClient.from("products")
+      .update({ is_active: state === "on" }).eq("id", productId).eq("business_id", ownBusiness.id);
+    if (error) {
+      showToast(`Couldn't update product: ${error.message}`);
+      return;
+    }
+    await Promise.all([loadManagerProducts(), loadBusinesses()]);
+    render();
+  }
+}
+
+async function updateOrder(event) {
+  const select = event.target.closest("[data-order-status]");
+  const paidButton = event.target.closest("[data-mark-paid]");
+  if (select && event.type === "change") {
+    const { error } = await supabaseClient.from("orders").update({ status: select.value }).eq("id", select.dataset.orderStatus);
+    if (error) showToast(`Couldn't update order: ${error.message}`);
+    else showToast("Order status updated.");
+  }
+  if (paidButton) {
+    const { error } = await supabaseClient.from("orders").update({ payment_status: "merchant_confirmed" }).eq("id", paidButton.dataset.markPaid);
+    if (error) showToast(`Couldn't update payment status: ${error.message}`);
+    else showToast("Payment marked as confirmed by you.");
+    await loadManagerOrders();
+  }
+}
+
+function start() {
+  render();
+  byId("setup-notice").hidden = backendConfigured && Boolean(supabaseClient);
+  if (backendConfigured && !supabaseClient) {
+    byId("setup-notice").hidden = false;
+    byId("setup-notice").innerHTML = `<strong>Configuration issue:</strong> Supabase client didn't load. Check your internet connection and reload.`;
+    return;
+  }
+  if (!supabaseClient) return;
+  supabaseClient.auth.getSession().then(async ({ data, error }) => {
+    if (error) showToast(`Couldn't restore merchant session: ${error.message}`);
+    currentUser = data?.session?.user || null;
+    updateMerchantButton();
+    try {
+      await loadBusinesses();
+      render();
+      const availableIds = new Set(businesses.flatMap((business) => business.products.map((product) => product.id)));
+      cart = cart.filter((item) => availableIds.has(item.productId));
+      persistCart();
+      render();
+    } catch (loadError) {
+      byId("setup-notice").hidden = false;
+      byId("setup-notice").innerHTML = `<strong>Can't load the marketplace:</strong> ${escapeHTML(loadError.message)} <a href="README.md#connect-your-supabase-project">Check setup →</a>`;
+      showToast("Couldn't load shared businesses. Check your Supabase setup.");
+    }
+  });
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    updateMerchantButton();
+  });
 }
 
 byId("search-input").addEventListener("input", (event) => {
@@ -346,8 +779,8 @@ byId("clear-filters").addEventListener("click", () => {
   render();
 });
 byId("open-cart").addEventListener("click", () => openLayer("cart-drawer"));
-byId("list-business-top").addEventListener("click", () => openLayer("business-modal"));
-byId("list-business-bottom").addEventListener("click", () => openLayer("business-modal"));
+byId("list-business-top").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
+byId("list-business-bottom").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", closeLayers));
 byId("overlay").addEventListener("click", closeLayers);
 document.addEventListener("keydown", (event) => {
@@ -357,42 +790,43 @@ document.addEventListener("keydown", (event) => {
     byId("search-input").focus();
   }
 });
-byId("business-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
-  const error = byId("form-error");
-  error.textContent = "";
-  try {
-    const name = String(data.get("name")).trim();
-    const category = String(data.get("category")).trim();
-    const phone = String(data.get("phone")).trim();
-    const upi = String(data.get("upi")).trim();
-    const logo = String(data.get("logo")).trim();
-    const qr = String(data.get("qr")).trim();
-    if (!validUpiId(upi)) throw new Error("Enter a valid UPI ID (for example: name@upi).");
-    if (logo && !isValidHttpUrl(logo)) throw new Error("Logo image must be a valid https:// or http:// URL.");
-    if (qr && !isValidHttpUrl(qr)) throw new Error("UPI QR must be a valid https:// or http:// URL.");
-    const products = parseProducts(String(data.get("products")));
-    const id = `local-${Date.now()}`;
-    businesses.unshift({
-      id, name, category, phone, upi, qr, logo, rating: "New", time: "Contact to enquire",
-      tagline: "New in your neighbourhood",
-      image: logo || "",
-      products
-    });
-    persist();
-    activeCategory = "All";
-    searchTerm = "";
-    byId("search-input").value = "";
-    form.reset();
-    closeLayers();
-    render();
-    byId("businesses").scrollIntoView({ behavior: "smooth" });
-    showToast(`${name} is now listed in this browser`);
-  } catch (validationError) {
-    error.textContent = validationError.message;
+byId("auth-form").addEventListener("submit", handleAuth);
+byId("merchant-button").addEventListener("click", () => currentUser ? openManager() : showAuth("login"));
+byId("store-form").addEventListener("submit", saveStore);
+byId("product-form").addEventListener("submit", saveProduct);
+byId("manager-product-list").addEventListener("click", handleProductAction);
+byId("manager-order-list").addEventListener("change", updateOrder);
+byId("manager-order-list").addEventListener("click", updateOrder);
+byId("checkout-form").addEventListener("submit", placeOrder);
+byId("sign-out").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    showToast(`Couldn't sign out: ${error.message}`);
+    return;
   }
+  currentUser = null;
+  ownBusiness = null;
+  closeLayers();
+  updateMerchantButton();
+  showToast("Signed out.");
+});
+byId("cancel-product-edit").addEventListener("click", () => {
+  byId("product-form").reset();
+  byId("product-form").elements.product_id.value = "";
+  byId("product-form").elements.is_active.checked = true;
+  byId("cancel-product-edit").hidden = true;
+});
+document.querySelector(".manager-tabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-manager-tab]");
+  if (!button) return;
+  if (!ownBusiness && button.dataset.managerTab !== "store") {
+    showToast("Create your storefront first.");
+    return;
+  }
+  setManagerTab(button.dataset.managerTab);
+});
+byId("auth-switch").addEventListener("click", (event) => {
+  if (event.target.closest("#auth-toggle")) setAuthMode(authMode === "login" ? "signup" : "login");
 });
 
-render();
+start();

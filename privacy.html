@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f4" />
+    <title>Privacy — Bazaaro</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Bazaaro home">
+        <span class="brand-mark" aria-hidden="true">b</span><span>bazaaro<span class="brand-dot">.</span></span>
+      </a>
+      <a class="button button-outline" href="index.html">Back to marketplace</a>
+    </header>
+    <main class="policy-page">
+      <p class="eyebrow">Bazaaro marketplace</p>
+      <h1>Privacy notice</h1>
+      <p class="policy-updated">Last updated: December 2026</p>
+      <p>This notice explains what information Bazaaro uses when a customer places an order or a merchant creates a storefront. Replace the contact placeholder below with an email address you monitor before launching.</p>
+      <h2>Information you provide</h2>
+      <p>Customers provide their name, mobile number, delivery address and optional order note when placing an order. Merchant accounts use an email address and password managed by Supabase Authentication. Merchants provide public business details, product listings, images and a UPI ID.</p>
+      <h2>How information is used and shared</h2>
+      <p>Customer order details are stored with the order and shared with the selected business so it can fulfil the order. The business owner can see and update order status. Public storefront details and product images can be viewed by anyone. Bazaaro does not request or store UPI PINs, card details, or bank passwords.</p>
+      <h2>Payments</h2>
+      <p>UPI payments are sent directly from the customer to the merchant through the customer's UPI app. Bazaaro does not process, hold, or independently verify payment. The merchant must confirm receipt with the customer.</p>
+      <h2>Storage and deletion</h2>
+      <p>Marketplace data is hosted in the Supabase project configured by the operator. To request access to or deletion of an order or merchant account, contact the operator. The operator should delete information that is no longer needed, subject to applicable legal requirements.</p>
+      <h2>Contact</h2>
+      <p>Marketplace operator: <strong>REPLACE_WITH_YOUR_CONTACT_EMAIL</strong></p>
+      <p class="policy-disclaimer">This starter notice is not legal advice. The marketplace operator must review and adapt it to local privacy, consumer-protection, tax and payment requirements before accepting real customers.</p>
+    </main>
+    <footer class="footer"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">b</span><span>bazaaro<span class="brand-dot">.</span></span></a><span>© <span id="year"></span> Bazaaro</span></footer>
+    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  </body>
+</html>
