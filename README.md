@@ -15,11 +15,20 @@ After setup, merchants use **List your business → Create a merchant account**.
 
 If storefront saving shows `invalid regular expression: invalid repetition count(s)`, run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) once in Supabase SQL Editor, then try saving again.
 
+### Turn on shop approvals and the admin panel
+
+1. Run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) and [`supabase/admin-panel-upgrade.sql`](supabase/admin-panel-upgrade.sql) in SQL Editor. Existing shops stay approved; new shops wait for admin approval.
+2. Create and confirm your own merchant account on the website first.
+3. In [`supabase/bootstrap-admin.sql`](supabase/bootstrap-admin.sql), replace `REPLACE_WITH_YOUR_LOGIN_EMAIL` with your confirmed login email, then run the SQL in Supabase. This grants admin access to that account only; there is no public admin signup or client-side role editor.
+4. Sign out and sign back in. **Admin panel** will appear in the navigation. It includes shop approvals, pause/resume controls and marketplace-wide order monitoring.
+
 ## Features
 
 - Shared business and product catalogue backed by Supabase.
 - Merchant email/password sign-up and sign-in; one storefront per account.
-- Merchant dashboard for editing a public storefront and area, publishing/hiding products, uploading images and managing order/payment statuses.
+- Merchant dashboard for editing a storefront and area, publishing/hiding products, uploading images and managing order/payment statuses.
+- Owner-controlled admin access with pending-shop approval/rejection, pause/resume, marketplace-wide order visibility and sales summaries.
+- Location filtering, shop categories, search, favourites and sorting in a responsive storefront.
 - Customer basket, delivery details and persistent order creation. Product prices and order totals are calculated by the database, not trusted from the browser.
 - Direct merchant UPI intent and optional QR; order details can also be sent to the merchant through WhatsApp.
 - Row-level security restricts merchant data changes and order access. The browser only uses the public anon key.
@@ -27,7 +36,7 @@ If storefront saving shows `invalid regular expression: invalid repetition count
 
 ## Payments and operational limits
 
-Bazaaro does not collect money, store payment credentials or verify UPI transactions. Payment goes directly to the merchant. The merchant must check their UPI app and manually mark a payment as confirmed. Orders are not automatically refunded, dispatched or synced to inventory. The current merchant model lets each account manage one storefront, and new storefronts are visible immediately when published; there is no central moderation queue or anti-spam review yet.
+Bazaaro does not collect money, store payment credentials or verify UPI transactions. Payment goes directly to the merchant. The merchant must check their UPI app and manually mark a payment as confirmed. Orders are not automatically refunded, dispatched or synced to inventory. Each merchant account manages one storefront. After the admin migration, newly submitted shops remain private until approved.
 
 Before a public commercial launch, configure abuse controls and a moderation process, test Supabase policies in your own project, add support/terms and any locally required privacy or consumer disclosures, and consider a payment provider if you need automatic payment confirmation. Do not collect UPI PINs, card details, or bank passwords.
 

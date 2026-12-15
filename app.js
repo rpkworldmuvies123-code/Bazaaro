@@ -62,8 +62,20 @@ const demoBusinesses = [
   }
 ];
 
-const categories = ["All", "Food & Drinks", "Grocery", "Fashion", "Services", "Home & Living"];
+const categories = [
+  { name: "All", label: "All shops", emoji: "▦", image: "" },
+  { name: "Food", label: "Food", emoji: "🥟", image: image("photo-1563245339-ccf4e3b2b94c", 160) },
+  { name: "Groceries", label: "Groceries", emoji: "🥬", image: image("photo-1542838132-92c53300491e", 160) },
+  { name: "Bakery", label: "Bakery", emoji: "🍞", image: image("photo-1509440159596-0249088772ff", 160) },
+  { name: "Fashion", label: "Fashion", emoji: "👟", image: image("photo-1483985988355-763728e1935b", 160) },
+  { name: "Electronics", label: "Electronics", emoji: "🎧", image: image("photo-1505740420928-5e560c06d30e", 160) },
+  { name: "Beauty", label: "Beauty", emoji: "💄", image: image("photo-1596462502278-27bfdc403348", 160) },
+  { name: "Fruits", label: "Fruits", emoji: "🍎", image: image("photo-1610832958506-aa56368176cf", 160) },
+  { name: "Services", label: "Services", emoji: "✂️", image: image("photo-1521737711867-e3b97375f902", 160) },
+  { name: "Other", label: "Other", emoji: "🛍️", image: image("photo-1490312278390-ab64016e0aa9", 160) }
+];
 const CART_KEY = "bazaaro.cart.v2";
+const FAVORITES_KEY = "bazaaro.favorites.v1";
 const config = window.BAZAARO_SUPABASE_CONFIG || {};
 const backendConfigured = Boolean(config.url && config.anonKey);
 const supabaseClient = backendConfigured && window.supabase?.createClient
@@ -72,12 +84,16 @@ const supabaseClient = backendConfigured && window.supabase?.createClient
   })
   : null;
 
-let businesses = backendConfigured ? [] : demoBusinesses;
+let businesses = backendConfigured ? [] : demoBusinesses.map(normalizeBusiness);
 let cart = readStorage(CART_KEY, []);
 let currentUser = null;
 let ownBusiness = null;
-let activeCategory = "All";
+let isAdmin = false;
+let activeCategory = "";
+let selectedArea = "";
 let searchTerm = "";
+let showFavoritesOnly = false;
+let favorites = new Set(readStorage(FAVORITES_KEY, []));
 let authMode = "login";
 let toastTimer;
 
@@ -128,8 +144,10 @@ document.addEventListener("error", (event) => {
 }, true);
 
 function normalizeBusiness(row) {
+  const legacyCategories = { "Food & Drinks": "Food", Grocery: "Groceries", "Home & Living": "Other" };
   return {
     ...row,
+    category: legacyCategories[row.category] || row.category,
     upi_id: row.upi_id || row.upi || "",
     cover_url: row.cover_url || row.image || "",
     logo_url: row.logo_url || row.logo || "",
@@ -158,24 +176,38 @@ async function loadBusinesses() {
 
 function filteredBusinesses() {
   const query = searchTerm.trim().toLocaleLowerCase();
-  return businesses.filter((business) => {
-    const categoryMatches = activeCategory === "All" || business.category === activeCategory;
+  const filtered = businesses.filter((business) => {
+    const categoryMatches = !activeCategory || business.category === activeCategory;
+    const locationMatches = !selectedArea || business.area === selectedArea;
+    const favoriteMatches = !showFavoritesOnly || favorites.has(String(business.id));
     const queryMatches = !query || [business.name, business.category, business.area, business.tagline, ...business.products.map((product) => product.name)]
       .some((value) => String(value || "").toLocaleLowerCase().includes(query));
-    return categoryMatches && queryMatches;
+    return categoryMatches && locationMatches && favoriteMatches && queryMatches;
   });
+  const sort = byId("sort-select")?.value;
+  if (sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "newest") filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  return filtered;
 }
 
 function renderCategories() {
-  byId("category-row").innerHTML = categories.map((category) =>
-    `<button class="category-chip${category === activeCategory ? " active" : ""}" type="button" aria-pressed="${category === activeCategory}" data-category="${escapeHTML(category)}">${escapeHTML(category === "All" ? "✳  All" : category)}</button>`
-  ).join("");
+  byId("category-row").innerHTML = categories.map((category) => `
+    <button class="category-card${(category.name === "All" ? !activeCategory : category.name === activeCategory) ? " active" : ""}" type="button" aria-pressed="${category.name === "All" ? !activeCategory : category.name === activeCategory}" data-category="${escapeHTML(category.name)}">
+      <span class="category-image">${category.image ? `<img src="${escapeHTML(category.image)}" alt="" loading="lazy">` : `<span aria-hidden="true">${category.emoji}</span>`}</span>
+      <span>${escapeHTML(category.label)}</span>
+    </button>`).join("");
+  const locations = [...new Set(businesses.map((business) => business.area).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const select = byId("location-filter");
+  const previous = selectedArea;
+  select.innerHTML = `<option value="">All locations</option>${locations.map((area) => `<option value="${escapeHTML(area)}">${escapeHTML(area)}</option>`).join("")}`;
+  if (locations.includes(previous)) select.value = previous;
+  else selectedArea = "";
 }
 
 function renderFeatures() {
   const features = [
-    { title: "Fresh food, made nearby", subtitle: "Your next favourite bite is close.", category: "Food & Drinks", icon: "🥟" },
-    { title: "Everyday, made easy", subtitle: "All your little essentials.", category: "Grocery", icon: "🥭" },
+    { title: "Fresh food, made nearby", subtitle: "Your next favourite bite is close.", category: "Food", icon: "🥟" },
+    { title: "Everyday, made easy", subtitle: "All your little essentials.", category: "Groceries", icon: "🥭" },
     { title: "Find your local gems", subtitle: "One-of-a-kind, just around the corner.", category: "Fashion", icon: "🧺" }
   ];
   byId("featured-grid").innerHTML = features.map((feature) => `
@@ -187,6 +219,7 @@ function renderFeatures() {
 }
 
 function businessCard(business) {
+  const isFavorite = favorites.has(String(business.id));
   const cover = business.cover_url
     ? `<img src="${escapeHTML(business.cover_url)}" alt="${escapeHTML(business.name)} storefront" loading="lazy" data-fallback="🏪">`
     : `<div class="business-cover-fallback" aria-hidden="true">🏪</div>`;
@@ -198,6 +231,7 @@ function businessCard(business) {
       <div class="business-cover">${cover}
         <span class="business-tag">${escapeHTML(business.category)}</span>
         <span class="business-logo">${logo}</span>
+        <button class="favorite-button${isFavorite ? " saved" : ""}" type="button" aria-label="${isFavorite ? "Remove" : "Save"} ${escapeHTML(business.name)}" aria-pressed="${isFavorite}" data-favorite="${escapeHTML(business.id)}">${isFavorite ? "♥" : "♡"}</button>
       </div>
       <div class="business-details">
         <div class="business-title-row"><h3>${escapeHTML(business.name)}</h3><span class="rating"><span>★</span> ${escapeHTML(business.rating || "New")}</span></div>
@@ -215,17 +249,21 @@ function businessCard(business) {
 function renderBusinesses() {
   const filtered = filteredBusinesses();
   byId("business-grid").innerHTML = filtered.map(businessCard).join("");
-  byId("result-count").textContent = `${filtered.length} ${filtered.length === 1 ? "business" : "businesses"}`;
+  byId("result-count").textContent = `${filtered.length} ${filtered.length === 1 ? "shop" : "shops"}`;
   byId("empty-state").hidden = filtered.length !== 0;
   byId("business-grid").hidden = filtered.length === 0;
+  byId("favorite-filter").classList.toggle("active", showFavoritesOnly);
+  byId("favorite-filter").setAttribute("aria-pressed", String(showFavoritesOnly));
 }
 
 function render() {
   renderCategories();
   renderFeatures();
   renderBusinesses();
+  renderCategories();
   byId("cart-count").textContent = cart.reduce((total, item) => total + item.quantity, 0);
   byId("year").textContent = new Date().getFullYear();
+  updateMerchantButton();
 }
 
 function openLayer(id) {
@@ -409,7 +447,32 @@ function showAuth(mode = "login") {
 }
 
 function updateMerchantButton() {
-  byId("merchant-button").textContent = currentUser ? "My dashboard" : "Merchant login";
+  byId("merchant-button").innerHTML = currentUser
+    ? `<span aria-hidden="true">♙</span> ${isAdmin ? "Admin panel" : "My shop"}`
+    : `<span aria-hidden="true">♙</span> Sign in`;
+  byId("admin-panel-button").hidden = !currentUser || !isAdmin;
+}
+
+async function refreshAdminAccess() {
+  isAdmin = false;
+  if (!supabaseClient || !currentUser) {
+    updateMerchantButton();
+    return false;
+  }
+  const { data, error } = await supabaseClient.from("admin_users")
+    .select("user_id")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (error) {
+    updateMerchantButton();
+    if (error.code !== "42P01" && error.code !== "PGRST205") {
+      showToast("Admin access check failed. Run the admin database setup if needed.");
+    }
+    return false;
+  }
+  isAdmin = Boolean(data);
+  updateMerchantButton();
+  return isAdmin;
 }
 
 async function handleAuth(event) {
@@ -432,6 +495,7 @@ async function handleAuth(event) {
     }
     if (result.data.session) {
       currentUser = result.data.session.user;
+      await refreshAdminAccess();
       updateMerchantButton();
       closeLayers();
       await openManager();
@@ -461,6 +525,127 @@ async function openManager() {
   openLayer("manager-modal");
   setManagerTab("store");
   await loadOwnBusiness();
+}
+
+function setAdminTab(tab) {
+  document.querySelectorAll("[data-admin-tab]").forEach((button) => {
+    const selected = button.dataset.adminTab === tab;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  ["pending", "shops", "orders"].forEach((name) => {
+    byId(`admin-${name}`).hidden = name !== tab;
+  });
+}
+
+async function openAdmin() {
+  if (!currentUser || !(await refreshAdminAccess())) {
+    showToast("Admin access is restricted to the marketplace administrator.");
+    return;
+  }
+  byId("admin-email").textContent = currentUser.email || "";
+  openLayer("admin-modal");
+  setAdminTab("pending");
+  await loadAdminDashboard();
+}
+
+function adminShopCard(shop, pending = false) {
+  const review = shop.review_status || "approved";
+  return `<article class="manager-row admin-shop-row">
+    ${shop.logo_url?.startsWith("http") ? safeImage(shop.logo_url, "🏪") : `<span class="manager-emoji">${escapeHTML(shop.logo_url || "🏪")}</span>`}
+    <span class="manager-row-main">
+      <strong>${escapeHTML(shop.name)} · ${escapeHTML(shop.category)}</strong>
+      <small>${escapeHTML(shop.area || "Area not set")} · ${escapeHTML(shop.phone || "")} · ${escapeHTML(shop.upi_id || "")}</small>
+      <small>${escapeHTML(shop.tagline || "No description")} · ${shop.is_active ? "Shop open" : "Paused"} · ${escapeHTML(review)}</small>
+    </span>
+    <span class="manager-row-actions">
+      ${pending ? `<button class="small-button admin-approve" type="button" data-review-shop="${escapeHTML(shop.id)}:approved">Approve</button><button class="small-button danger" type="button" data-review-shop="${escapeHTML(shop.id)}:rejected">Reject</button>` : ""}
+      ${!pending && review === "approved" ? `<button class="small-button" type="button" data-toggle-shop="${escapeHTML(shop.id)}:${shop.is_active ? "off" : "on"}">${shop.is_active ? "Pause" : "Resume"}</button>` : ""}
+      ${!pending && review === "rejected" ? `<button class="small-button" type="button" data-review-shop="${escapeHTML(shop.id)}:approved">Approve</button>` : ""}
+    </span>
+  </article>`;
+}
+
+async function loadAdminDashboard() {
+  if (!currentUser || !isAdmin) return;
+  const targets = ["admin-pending", "admin-shops", "admin-orders"];
+  targets.forEach((id) => { byId(id).innerHTML = `<p class="manager-empty">Loading…</p>`; });
+  const [shopsResult, ordersResult] = await Promise.all([
+    supabaseClient.from("businesses").select("*").order("created_at", { ascending: false }),
+    supabaseClient.from("orders").select("*, order_items(*), businesses(name)").order("created_at", { ascending: false }).limit(200)
+  ]);
+  if (shopsResult.error || ordersResult.error) {
+    const error = shopsResult.error || ordersResult.error;
+    const message = `<p class="manager-empty">Couldn't load admin data: ${escapeHTML(error.message)}. Confirm the admin SQL setup has been run.</p>`;
+    targets.forEach((id) => { byId(id).innerHTML = message; });
+    byId("admin-metrics").innerHTML = "";
+    return;
+  }
+  const shops = shopsResult.data || [];
+  const orders = ordersResult.data || [];
+  const pending = shops.filter((shop) => (shop.review_status || "approved") === "pending");
+  byId("admin-metrics").innerHTML = `
+    <div class="admin-metric"><span>All shops</span><strong>${shops.length}</strong></div>
+    <div class="admin-metric"><span>Need review</span><strong>${pending.length}</strong></div>
+    <div class="admin-metric"><span>Orders shown</span><strong>${orders.length}</strong></div>
+    <div class="admin-metric"><span>Completed sales shown</span><strong>${money(orders.filter((order) => order.status === "completed").reduce((sum, order) => sum + Number(order.total), 0))}</strong></div>`;
+  byId("admin-pending-count").textContent = pending.length ? `(${pending.length})` : "";
+  byId("admin-pending").innerHTML = pending.length
+    ? pending.map((shop) => adminShopCard(shop, true)).join("")
+    : `<p class="manager-empty">No shops waiting for approval.</p>`;
+  byId("admin-shops").innerHTML = shops.length
+    ? shops.map((shop) => adminShopCard(shop)).join("")
+    : `<p class="manager-empty">No shops have been listed yet.</p>`;
+  byId("admin-orders").innerHTML = orders.length ? orders.map((order) => `
+    <article class="manager-row order-row">
+      <span class="manager-row-main"><strong>${money(order.total)} · ${escapeHTML(order.customer_name)}</strong>
+        <small>${escapeHTML(order.businesses?.name || "Shop")} · ${(order.order_items || []).map((item) => `${item.quantity} × ${escapeHTML(item.product_name)}`).join(", ")}</small>
+        <small>${escapeHTML(order.customer_phone)} · ${escapeHTML(order.delivery_address)}</small>
+        <small>${escapeHTML(new Date(order.created_at).toLocaleString())} · UPI: ${order.payment_status === "merchant_confirmed" ? "merchant confirmed" : "not confirmed"}</small>
+      </span>
+      <span class="manager-row-actions"><select class="order-status" aria-label="Order status" data-admin-order-status="${escapeHTML(order.id)}">${["pending", "accepted", "preparing", "ready", "completed", "cancelled"].map((status) => `<option value="${status}"${status === order.status ? " selected" : ""}>${status}</option>`).join("")}</select></span>
+    </article>`).join("") : `<p class="manager-empty">No customer orders yet.</p>`;
+}
+
+async function moderateShop(event) {
+  const reviewButton = event.target.closest("[data-review-shop]");
+  const toggleButton = event.target.closest("[data-toggle-shop]");
+  if (reviewButton) {
+    const [businessId, reviewStatus] = reviewButton.dataset.reviewShop.split(":");
+    const result = await supabaseClient.rpc("admin_review_business", {
+      p_business_id: businessId,
+      p_review_status: reviewStatus
+    });
+    if (result.error) {
+      showToast(`Couldn't review shop: ${result.error.message}`);
+      return;
+    }
+    showToast(reviewStatus === "approved" ? "Shop approved and listed." : `Shop ${reviewStatus}.`);
+    await Promise.all([loadAdminDashboard(), loadBusinesses()]);
+    render();
+  }
+  if (toggleButton) {
+    const [businessId, state] = toggleButton.dataset.toggleShop.split(":");
+    const { error } = await supabaseClient.from("businesses")
+      .update({ is_active: state === "on" }).eq("id", businessId);
+    if (error) {
+      showToast(`Couldn't update shop: ${error.message}`);
+      return;
+    }
+    showToast(state === "on" ? "Shop is visible again." : "Shop paused.");
+    await Promise.all([loadAdminDashboard(), loadBusinesses()]);
+    render();
+  }
+}
+
+async function updateAdminOrder(event) {
+  const select = event.target.closest("[data-admin-order-status]");
+  if (!select || event.type !== "change") return;
+  const { error } = await supabaseClient.from("orders")
+    .update({ status: select.value }).eq("id", select.dataset.adminOrderStatus);
+  if (error) showToast(`Couldn't update order: ${error.message}`);
+  else showToast("Order status updated.");
+  await loadAdminDashboard();
 }
 
 async function loadOwnBusiness() {
@@ -549,7 +734,9 @@ async function saveStore(event) {
     await loadBusinesses();
     render();
     await Promise.all([loadManagerProducts(), loadManagerOrders()]);
-    showToast("Storefront saved and shared with everyone.");
+    showToast(ownBusiness.review_status === "approved"
+      ? "Storefront saved and visible to customers."
+      : "Storefront saved. It will appear after admin approval.");
   } catch (error) {
     errorNode.textContent = error.message || "Couldn't save the storefront.";
   } finally {
@@ -721,6 +908,7 @@ function start() {
   supabaseClient.auth.getSession().then(async ({ data, error }) => {
     if (error) showToast(`Couldn't restore merchant session: ${error.message}`);
     currentUser = data?.session?.user || null;
+    await refreshAdminAccess();
     updateMerchantButton();
     try {
       await loadBusinesses();
@@ -737,7 +925,9 @@ function start() {
   });
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
+    isAdmin = false;
     updateMerchantButton();
+    window.setTimeout(() => refreshAdminAccess(), 0);
   });
 }
 
@@ -748,7 +938,7 @@ byId("search-input").addEventListener("input", (event) => {
 byId("category-row").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
-  activeCategory = button.dataset.category;
+  activeCategory = button.dataset.category === "All" ? "" : button.dataset.category;
   renderCategories();
   renderBusinesses();
 });
@@ -774,9 +964,35 @@ byId("cart-content").addEventListener("click", (event) => {
 });
 byId("clear-filters").addEventListener("click", () => {
   searchTerm = "";
-  activeCategory = "All";
+  activeCategory = "";
+  selectedArea = "";
+  showFavoritesOnly = false;
   byId("search-input").value = "";
+  byId("location-filter").value = "";
   render();
+});
+byId("search-button").addEventListener("click", () => byId("businesses").scrollIntoView({ behavior: "smooth" }));
+byId("location-filter").addEventListener("change", (event) => {
+  selectedArea = event.target.value;
+  renderBusinesses();
+});
+byId("sort-select").addEventListener("change", renderBusinesses);
+byId("favorite-filter").addEventListener("click", () => {
+  showFavoritesOnly = !showFavoritesOnly;
+  renderBusinesses();
+});
+byId("business-grid").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-favorite]");
+  if (!button) return;
+  const id = button.dataset.favorite;
+  if (favorites.has(id)) favorites.delete(id);
+  else favorites.add(id);
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+  } catch {
+    showToast("Couldn't save favourites in this browser.");
+  }
+  renderBusinesses();
 });
 byId("open-cart").addEventListener("click", () => openLayer("cart-drawer"));
 byId("list-business-top").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
@@ -791,12 +1007,17 @@ document.addEventListener("keydown", (event) => {
   }
 });
 byId("auth-form").addEventListener("submit", handleAuth);
-byId("merchant-button").addEventListener("click", () => currentUser ? openManager() : showAuth("login"));
+byId("merchant-button").addEventListener("click", () => currentUser ? (isAdmin ? openAdmin() : openManager()) : showAuth("login"));
+byId("admin-panel-button").addEventListener("click", openAdmin);
 byId("store-form").addEventListener("submit", saveStore);
 byId("product-form").addEventListener("submit", saveProduct);
 byId("manager-product-list").addEventListener("click", handleProductAction);
 byId("manager-order-list").addEventListener("change", updateOrder);
 byId("manager-order-list").addEventListener("click", updateOrder);
+byId("admin-pending").addEventListener("click", moderateShop);
+byId("admin-shops").addEventListener("click", moderateShop);
+byId("admin-orders").addEventListener("change", updateAdminOrder);
+byId("admin-refresh").addEventListener("click", loadAdminDashboard);
 byId("checkout-form").addEventListener("submit", placeOrder);
 byId("sign-out").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
@@ -805,6 +1026,7 @@ byId("sign-out").addEventListener("click", async () => {
     return;
   }
   currentUser = null;
+  isAdmin = false;
   ownBusiness = null;
   closeLayers();
   updateMerchantButton();
@@ -824,6 +1046,11 @@ document.querySelector(".manager-tabs").addEventListener("click", (event) => {
     return;
   }
   setManagerTab(button.dataset.managerTab);
+});
+document.querySelector("#admin-modal .manager-tabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-admin-tab]");
+  if (!button) return;
+  setAdminTab(button.dataset.adminTab);
 });
 byId("auth-switch").addEventListener("click", (event) => {
   if (event.target.closest("#auth-toggle")) setAuthMode(authMode === "login" ? "signup" : "login");

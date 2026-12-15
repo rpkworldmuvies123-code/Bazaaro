@@ -3,7 +3,7 @@ create table if not exists public.businesses (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(name) between 2 and 80),
-  category text not null check (category in ('Food & Drinks', 'Grocery', 'Fashion', 'Services', 'Home & Living')),
+  category text not null check (category in ('Food', 'Groceries', 'Bakery', 'Fashion', 'Electronics', 'Beauty', 'Fruits', 'Services', 'Other')),
   area text not null check (char_length(area) between 2 and 100),
   tagline text not null default '' check (char_length(tagline) <= 120),
   phone text not null check (char_length(phone) between 8 and 24),
@@ -15,6 +15,12 @@ create table if not exists public.businesses (
   cover_url text,
   qr_url text,
   is_active boolean not null default true,
+  review_status text not null default 'pending' check (review_status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
 );
 
@@ -62,11 +68,42 @@ alter table public.businesses enable row level security;
 alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
+alter table public.admin_users enable row level security;
+
+create or replace function public.is_bazaaro_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admin_users
+    where user_id = (select auth.uid())
+  );
+$$;
+revoke all on function public.is_bazaaro_admin() from public;
+grant execute on function public.is_bazaaro_admin() to authenticated;
+grant execute on function public.is_bazaaro_admin() to anon;
+
+drop policy if exists "Admins can check their own access" on public.admin_users;
+create policy "Admins can check their own access"
+  on public.admin_users for select to authenticated
+  using (user_id = (select auth.uid()));
 
 drop policy if exists "Public can read active businesses" on public.businesses;
 create policy "Public can read active businesses"
   on public.businesses for select to anon, authenticated
-  using (is_active or owner_id = (select auth.uid()));
+  using (
+    (is_active and review_status = 'approved')
+    or owner_id = (select auth.uid())
+    or (select public.is_bazaaro_admin())
+  );
+drop policy if exists "Admins can moderate businesses" on public.businesses;
+create policy "Admins can moderate businesses"
+  on public.businesses for update to authenticated
+  using ((select public.is_bazaaro_admin()))
+  with check ((select public.is_bazaaro_admin()));
 drop policy if exists "Owners can create businesses" on public.businesses;
 create policy "Owners can create businesses"
   on public.businesses for insert to authenticated
@@ -86,10 +123,12 @@ create policy "Public can read active products"
   on public.products for select to anon, authenticated
   using (
     (is_active and exists (
-      select 1 from public.businesses b where b.id = business_id and b.is_active
+      select 1 from public.businesses b
+      where b.id = business_id and b.is_active and b.review_status = 'approved'
     ))
     or exists (
-      select 1 from public.businesses b where b.id = business_id and b.owner_id = (select auth.uid())
+      select 1 from public.businesses b
+      where b.id = business_id and (b.owner_id = (select auth.uid()) or (select public.is_bazaaro_admin()))
     )
   );
 drop policy if exists "Owners can add products" on public.products;
@@ -113,6 +152,11 @@ create policy "Owners can delete products"
   using (exists (
     select 1 from public.businesses b where b.id = business_id and b.owner_id = (select auth.uid())
   ));
+drop policy if exists "Admins can manage products" on public.products;
+create policy "Admins can manage products"
+  on public.products for all to authenticated
+  using ((select public.is_bazaaro_admin()))
+  with check ((select public.is_bazaaro_admin()));
 
 drop policy if exists "Business owners can read orders" on public.orders;
 create policy "Business owners can read orders"
@@ -120,6 +164,10 @@ create policy "Business owners can read orders"
   using (exists (
     select 1 from public.businesses b where b.id = business_id and b.owner_id = (select auth.uid())
   ));
+drop policy if exists "Admins can read all orders" on public.orders;
+create policy "Admins can read all orders"
+  on public.orders for select to authenticated
+  using ((select public.is_bazaaro_admin()));
 drop policy if exists "Business owners can update order status" on public.orders;
 create policy "Business owners can update order status"
   on public.orders for update to authenticated
@@ -129,6 +177,11 @@ create policy "Business owners can update order status"
   with check (exists (
     select 1 from public.businesses b where b.id = business_id and b.owner_id = (select auth.uid())
   ));
+drop policy if exists "Admins can update all orders" on public.orders;
+create policy "Admins can update all orders"
+  on public.orders for update to authenticated
+  using ((select public.is_bazaaro_admin()))
+  with check ((select public.is_bazaaro_admin()));
 drop policy if exists "Business owners can read order items" on public.order_items;
 create policy "Business owners can read order items"
   on public.order_items for select to authenticated
@@ -136,12 +189,22 @@ create policy "Business owners can read order items"
     select 1 from public.orders o join public.businesses b on b.id = o.business_id
     where o.id = order_id and b.owner_id = (select auth.uid())
   ));
+drop policy if exists "Admins can read all order items" on public.order_items;
+create policy "Admins can read all order items"
+  on public.order_items for select to authenticated
+  using ((select public.is_bazaaro_admin()));
 
 revoke all on public.businesses, public.products, public.orders, public.order_items from anon, authenticated;
 grant select on public.businesses, public.products to anon, authenticated;
-grant insert, update, delete on public.businesses, public.products to authenticated;
+grant insert (owner_id, name, category, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
+  on public.businesses to authenticated;
+grant update (name, category, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
+  on public.businesses to authenticated;
+grant delete on public.businesses to authenticated;
+grant insert, update, delete on public.products to authenticated;
 grant select on public.orders, public.order_items to authenticated;
 grant update (status, payment_status) on public.orders to authenticated;
+grant select on public.admin_users to authenticated;
 
 create or replace function public.place_order(
   p_business_id uuid,
@@ -176,7 +239,7 @@ begin
   end if;
 
   select * into v_business from public.businesses
-    where id = p_business_id and is_active = true;
+    where id = p_business_id and is_active = true and review_status = 'approved';
   if not found then
     raise exception 'This business is not currently accepting orders.';
   end if;
@@ -220,6 +283,30 @@ $$;
 
 revoke all on function public.place_order(uuid, text, text, text, text, jsonb) from public;
 grant execute on function public.place_order(uuid, text, text, text, text, jsonb) to anon, authenticated;
+
+create or replace function public.admin_review_business(p_business_id uuid, p_review_status text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (select public.is_bazaaro_admin()) then
+    raise exception 'Administrator access required.';
+  end if;
+  if p_review_status not in ('pending', 'approved', 'rejected') then
+    raise exception 'Invalid review status.';
+  end if;
+  update public.businesses
+    set review_status = p_review_status
+    where id = p_business_id;
+  if not found then
+    raise exception 'Business not found.';
+  end if;
+end;
+$$;
+revoke all on function public.admin_review_business(uuid, text) from public;
+grant execute on function public.admin_review_business(uuid, text) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('business-media', 'business-media', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])

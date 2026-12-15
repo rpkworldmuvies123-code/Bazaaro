@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f7f4" />
+    <meta name="theme-color" content="#fffaf4" />
     <meta
       name="description"
       content="Discover neighbourhood shops, restaurants and local businesses on Bazaaro."
@@ -23,19 +23,17 @@
   <body>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Bazaaro home">
-        <span class="brand-mark" aria-hidden="true">b</span>
-        <span>bazaaro<span class="brand-dot">.</span></span>
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>Bazaaro</span>
       </a>
-      <nav class="top-links" aria-label="Main navigation">
-        <a href="#discover">Explore</a>
-        <a href="#how-it-works">How it works</a>
-      </nav>
+      <label class="header-location"><span aria-hidden="true">⌖</span><select id="location-filter" aria-label="Filter by area"><option value="">All locations</option></select></label>
       <div class="top-actions">
-        <button class="button button-outline" id="list-business-top">List your business</button>
-        <button class="button button-outline" id="merchant-button">Merchant login</button>
-        <button class="cart-button" id="open-cart" aria-label="Open shopping basket">
+        <button class="button button-outline" id="list-business-top"><span aria-hidden="true">⌂</span> List your shop</button>
+        <button class="button button-outline" id="merchant-button"><span aria-hidden="true">♙</span> Sign in</button>
+        <button class="button button-outline admin-nav-button" id="admin-panel-button" type="button" hidden>Admin panel</button>
+        <button class="button button-dark cart-button" id="open-cart" aria-label="Open shopping basket">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" /></svg>
-          <span>Basket</span><span class="cart-count" id="cart-count">0</span>
+          <span>Cart</span><span class="cart-count" id="cart-count">0</span>
         </button>
       </div>
     </header>
@@ -47,20 +45,19 @@
       </div>
       <section class="hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="live-dot"></span> Your local marketplace</div>
-          <h1>Your neighbourhood,<br /><span>all in one place.</span></h1>
-          <p>Find the shops, food and everyday essentials you love — right around the corner.</p>
-          <a class="button button-dark hero-cta" href="#discover">Explore local businesses <span aria-hidden="true">↗</span></a>
-          <div class="hero-proof">
-            <div class="proof-avatars" aria-hidden="true"><span>👩🏽</span><span>👨🏻</span><span>👩🏾</span><span>+</span></div>
-            <span>Made for local. Loved by locals.</span>
+          <h1>Your neighbourhood,<br /><span>one marketplace.</span></h1>
+          <p>Discover local shops, food and services around you.</p>
+          <div class="search-box hero-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="search-input" type="search" aria-label="Search shops or items" placeholder="Search shops or items..." autocomplete="off" />
+            <button type="button" class="button button-primary" id="search-button">Search</button>
           </div>
         </div>
-        <div class="hero-art" aria-label="Illustration of a local shop">
+        <div class="hero-art" aria-label="Illustration of neighbourhood shops">
           <div class="art-sun"></div>
-          <div class="art-note note-one">Fresh, nearby &amp; yours</div>
+          <div class="art-note note-one">Your local shops</div>
           <div class="art-shop">
-            <div class="shop-roof"><span>YOUR LOCAL</span></div>
+            <div class="shop-roof"><span>BAZAARO</span></div>
             <div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="shop-window">
               <span class="window-plant">🌿</span>
@@ -69,8 +66,8 @@
             </div>
             <div class="shop-door"><span>OPEN</span></div>
           </div>
-          <div class="art-bag">🛍️</div>
-          <div class="art-note note-two">Good things are close.</div>
+          <div class="art-bag">🛺</div>
+          <div class="art-note note-two">Shop close. Shop local.</div>
           <div class="art-sparkle sparkle-one">✳</div>
           <div class="art-sparkle sparkle-two">✦</div>
         </div>
@@ -78,14 +75,8 @@
 
       <section class="search-section" id="discover">
         <div class="search-title">
-          <div><p class="eyebrow">A little closer to home</p><h2>What are you looking for?</h2></div>
-          <span class="location-pill"><span aria-hidden="true">⌖</span> Local listings <span aria-hidden="true">⌄</span></span>
+          <div><p class="eyebrow">Find your neighbourhood favourite</p><h2>Shop by category</h2></div>
         </div>
-        <label class="search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
-          <input id="search-input" type="search" placeholder="Search momos, groceries, salons..." autocomplete="off" />
-          <kbd>⌘ K</kbd>
-        </label>
         <div class="category-row" id="category-row" aria-label="Filter by category"></div>
       </section>
 
@@ -99,8 +90,8 @@
 
       <section class="businesses-section" id="businesses">
         <div class="section-heading">
-          <div><p class="eyebrow">Around the corner</p><h2>Explore local businesses</h2></div>
-          <span class="result-count" id="result-count"></span>
+          <div class="shops-heading"><h2>Explore shops</h2><button class="favorite-filter" id="favorite-filter" type="button" aria-pressed="false" title="Show saved shops">♡</button></div>
+          <div class="shop-tools"><span class="result-count" id="result-count"></span><select id="sort-select" aria-label="Sort shops"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="newest">Newest</option></select></div>
         </div>
         <div class="business-grid" id="business-grid"></div>
         <div class="empty-state" id="empty-state" hidden>
@@ -155,7 +146,7 @@
         <form id="store-form">
           <div class="form-grid">
             <label>Business name<input name="name" required maxlength="80" /></label>
-            <label>Category<select name="category" required><option>Food &amp; Drinks</option><option>Grocery</option><option>Fashion</option><option>Services</option><option>Home &amp; Living</option></select></label>
+            <label>Category<select name="category" required><option>Food</option><option>Groceries</option><option>Bakery</option><option>Fashion</option><option>Electronics</option><option>Beauty</option><option>Fruits</option><option>Services</option><option>Other</option></select></label>
             <label>Contact number<input name="phone" type="tel" required maxlength="24" /></label>
             <label>UPI ID<input name="upi_id" required maxlength="80" placeholder="yourname@upi" /></label>
             <label class="full-field">Area or locality<input name="area" required maxlength="100" placeholder="e.g. Andheri West, Mumbai" /></label>
@@ -187,6 +178,20 @@
       </div>
       <div class="manager-panel" id="manager-orders" hidden><div id="manager-order-list" class="manager-list"></div></div>
       <div class="manager-bottom"><span id="merchant-email"></span><button class="inline-button" id="sign-out">Sign out</button></div>
+    </section>
+
+    <section class="modal admin-modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" hidden>
+      <div class="modal-header"><div><p class="eyebrow">Bazaaro operations</p><h2 id="admin-title">Admin dashboard</h2><p>Review shops, moderate listings and monitor marketplace orders.</p></div><button class="icon-button" data-close aria-label="Close admin dashboard">×</button></div>
+      <div class="admin-metrics" id="admin-metrics"></div>
+      <div class="manager-tabs" role="tablist">
+        <button class="manager-tab active" type="button" data-admin-tab="pending" aria-selected="true">Shop approvals <span id="admin-pending-count"></span></button>
+        <button class="manager-tab" type="button" data-admin-tab="shops" aria-selected="false">All shops</button>
+        <button class="manager-tab" type="button" data-admin-tab="orders" aria-selected="false">All orders</button>
+      </div>
+      <div class="admin-panel" id="admin-pending"></div>
+      <div class="admin-panel" id="admin-shops" hidden></div>
+      <div class="admin-panel" id="admin-orders" hidden></div>
+      <div class="manager-bottom"><span id="admin-email"></span><button class="inline-button" id="admin-refresh" type="button">Refresh dashboard</button></div>
     </section>
 
     <section class="modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
