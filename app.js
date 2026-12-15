@@ -135,6 +135,13 @@ function safeImage(url, fallbackEmoji) {
 
 document.addEventListener("error", (event) => {
   const target = event.target;
+  if (target instanceof HTMLImageElement && target.classList.contains("payment-qr")) {
+    const message = document.createElement("p");
+    message.className = "payment-qr-error";
+    message.textContent = "The shop's QR image couldn't load. Copy the UPI ID below to pay.";
+    target.replaceWith(message);
+    return;
+  }
   if (!(target instanceof HTMLImageElement) || !target.dataset.fallback) return;
   const replacement = document.createElement("span");
   replacement.className = "manager-emoji";
@@ -361,24 +368,19 @@ function openCheckout() {
 }
 
 function showPayment(business, total, items, orderId) {
-  const paymentLink = new URL("upi://pay");
-  paymentLink.searchParams.set("pa", business.upi_id);
-  paymentLink.searchParams.set("pn", business.name);
-  paymentLink.searchParams.set("am", Number(total).toFixed(2));
-  paymentLink.searchParams.set("cu", "INR");
-  paymentLink.searchParams.set("tn", `Bazaaro order ${orderId || ""}`.slice(0, 120));
   const phone = (business.phone || "").replace(/\D/g, "");
   const orderMessage = `Hi ${business.name}! I placed Bazaaro order ${orderId ? `#${orderId.slice(0, 8)}` : ""}:\n${items.map((item) => `${item.quantity} × ${item.name} — ${money(item.price * item.quantity)}`).join("\n")}\nTotal: ${money(total)}\nPlease confirm the order and payment.`;
   byId("payment-store").textContent = `${business.name}${orderId ? ` · Order #${orderId.slice(0, 8)}` : ""}`;
   byId("payment-body").innerHTML = `
-    ${business.qr_url ? `<img class="payment-qr" src="${escapeHTML(business.qr_url)}" alt="UPI QR code for ${escapeHTML(business.name)}" data-fallback="QR unavailable">` : ""}
-    ${orderId ? `<p class="payment-confirmation">Order saved. The business will see it in its Bazaaro dashboard. Payment confirmation happens directly with the merchant.</p>` : ""}
-    <p class="payment-caption">${business.qr_url ? "Scan the shop's QR with any UPI app, or" : "Pay directly to the merchant through your UPI app."}</p>
-    <div class="payment-total">${money(total)}</div>
-    <p class="payment-caption">Bazaaro does not collect or verify UPI payments. Confirm payment with the business.</p>
+    ${orderId ? `<p class="payment-confirmation">Order placed. The shop will receive it in its Bazaaro dashboard. Payment goes directly to the shop.</p>` : ""}
+    <div class="payment-amount-card"><span>Pay this amount</span><strong class="payment-total">${money(total)}</strong></div>
+    ${business.qr_url
+      ? `<div class="payment-qr-wrap"><img class="payment-qr" src="${escapeHTML(business.qr_url)}" alt="UPI payment QR for ${escapeHTML(business.name)}"><p>Scan this shop QR. Check the payee and amount before paying.</p></div><a class="button button-outline payment-open-qr" href="${escapeHTML(business.qr_url)}" target="_blank" rel="noopener noreferrer">Open or save QR image</a>`
+      : `<div class="payment-qr-missing"><strong>Shop QR isn't available yet.</strong><span>Copy the UPI ID below and enter it in your UPI app.</span></div>`}
+    <div class="payment-upi-row"><span><small>UPI ID</small><strong>${escapeHTML(business.upi_id)}</strong></span><button class="button button-outline" type="button" data-copy-upi="${escapeHTML(business.upi_id)}">Copy UPI ID</button></div>
+    <p class="payment-caption">On this phone, choose “Scan from gallery” in your UPI app, or scan the QR with another device. Bazaaro never opens a payment app or verifies payments.</p>
     <div class="payment-actions">
-      <a class="button button-dark" href="${escapeHTML(paymentLink.toString())}">Pay with UPI <span aria-hidden="true">↗</span></a>
-      ${phone ? `<a class="button button-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/${escapeHTML(phone)}?text=${encodeURIComponent(orderMessage)}">Send order on WhatsApp</a>` : ""}
+      ${phone ? `<a class="button button-dark" target="_blank" rel="noopener noreferrer" href="https://wa.me/${escapeHTML(phone)}?text=${encodeURIComponent(orderMessage)}">Message shop on WhatsApp</a>` : ""}
     </div>`;
   openLayer("payment-modal");
 }
@@ -450,7 +452,6 @@ function updateMerchantButton() {
   byId("merchant-button").innerHTML = currentUser
     ? `<span aria-hidden="true">♙</span> ${isAdmin ? "Admin panel" : "My shop"}`
     : `<span aria-hidden="true">♙</span> Sign in`;
-  byId("admin-panel-button").hidden = !currentUser || !isAdmin;
 }
 
 async function refreshAdminAccess() {
@@ -498,6 +499,10 @@ async function handleAuth(event) {
       await refreshAdminAccess();
       updateMerchantButton();
       closeLayers();
+      if (isAdmin) {
+        window.location.assign("admin.html");
+        return;
+      }
       await openManager();
     }
   } catch (error) {
@@ -525,127 +530,6 @@ async function openManager() {
   openLayer("manager-modal");
   setManagerTab("store");
   await loadOwnBusiness();
-}
-
-function setAdminTab(tab) {
-  document.querySelectorAll("[data-admin-tab]").forEach((button) => {
-    const selected = button.dataset.adminTab === tab;
-    button.classList.toggle("active", selected);
-    button.setAttribute("aria-selected", String(selected));
-  });
-  ["pending", "shops", "orders"].forEach((name) => {
-    byId(`admin-${name}`).hidden = name !== tab;
-  });
-}
-
-async function openAdmin() {
-  if (!currentUser || !(await refreshAdminAccess())) {
-    showToast("Admin access is restricted to the marketplace administrator.");
-    return;
-  }
-  byId("admin-email").textContent = currentUser.email || "";
-  openLayer("admin-modal");
-  setAdminTab("pending");
-  await loadAdminDashboard();
-}
-
-function adminShopCard(shop, pending = false) {
-  const review = shop.review_status || "approved";
-  return `<article class="manager-row admin-shop-row">
-    ${shop.logo_url?.startsWith("http") ? safeImage(shop.logo_url, "🏪") : `<span class="manager-emoji">${escapeHTML(shop.logo_url || "🏪")}</span>`}
-    <span class="manager-row-main">
-      <strong>${escapeHTML(shop.name)} · ${escapeHTML(shop.category)}</strong>
-      <small>${escapeHTML(shop.area || "Area not set")} · ${escapeHTML(shop.phone || "")} · ${escapeHTML(shop.upi_id || "")}</small>
-      <small>${escapeHTML(shop.tagline || "No description")} · ${shop.is_active ? "Shop open" : "Paused"} · ${escapeHTML(review)}</small>
-    </span>
-    <span class="manager-row-actions">
-      ${pending ? `<button class="small-button admin-approve" type="button" data-review-shop="${escapeHTML(shop.id)}:approved">Approve</button><button class="small-button danger" type="button" data-review-shop="${escapeHTML(shop.id)}:rejected">Reject</button>` : ""}
-      ${!pending && review === "approved" ? `<button class="small-button" type="button" data-toggle-shop="${escapeHTML(shop.id)}:${shop.is_active ? "off" : "on"}">${shop.is_active ? "Pause" : "Resume"}</button>` : ""}
-      ${!pending && review === "rejected" ? `<button class="small-button" type="button" data-review-shop="${escapeHTML(shop.id)}:approved">Approve</button>` : ""}
-    </span>
-  </article>`;
-}
-
-async function loadAdminDashboard() {
-  if (!currentUser || !isAdmin) return;
-  const targets = ["admin-pending", "admin-shops", "admin-orders"];
-  targets.forEach((id) => { byId(id).innerHTML = `<p class="manager-empty">Loading…</p>`; });
-  const [shopsResult, ordersResult] = await Promise.all([
-    supabaseClient.from("businesses").select("*").order("created_at", { ascending: false }),
-    supabaseClient.from("orders").select("*, order_items(*), businesses(name)").order("created_at", { ascending: false }).limit(200)
-  ]);
-  if (shopsResult.error || ordersResult.error) {
-    const error = shopsResult.error || ordersResult.error;
-    const message = `<p class="manager-empty">Couldn't load admin data: ${escapeHTML(error.message)}. Confirm the admin SQL setup has been run.</p>`;
-    targets.forEach((id) => { byId(id).innerHTML = message; });
-    byId("admin-metrics").innerHTML = "";
-    return;
-  }
-  const shops = shopsResult.data || [];
-  const orders = ordersResult.data || [];
-  const pending = shops.filter((shop) => (shop.review_status || "approved") === "pending");
-  byId("admin-metrics").innerHTML = `
-    <div class="admin-metric"><span>All shops</span><strong>${shops.length}</strong></div>
-    <div class="admin-metric"><span>Need review</span><strong>${pending.length}</strong></div>
-    <div class="admin-metric"><span>Orders shown</span><strong>${orders.length}</strong></div>
-    <div class="admin-metric"><span>Completed sales shown</span><strong>${money(orders.filter((order) => order.status === "completed").reduce((sum, order) => sum + Number(order.total), 0))}</strong></div>`;
-  byId("admin-pending-count").textContent = pending.length ? `(${pending.length})` : "";
-  byId("admin-pending").innerHTML = pending.length
-    ? pending.map((shop) => adminShopCard(shop, true)).join("")
-    : `<p class="manager-empty">No shops waiting for approval.</p>`;
-  byId("admin-shops").innerHTML = shops.length
-    ? shops.map((shop) => adminShopCard(shop)).join("")
-    : `<p class="manager-empty">No shops have been listed yet.</p>`;
-  byId("admin-orders").innerHTML = orders.length ? orders.map((order) => `
-    <article class="manager-row order-row">
-      <span class="manager-row-main"><strong>${money(order.total)} · ${escapeHTML(order.customer_name)}</strong>
-        <small>${escapeHTML(order.businesses?.name || "Shop")} · ${(order.order_items || []).map((item) => `${item.quantity} × ${escapeHTML(item.product_name)}`).join(", ")}</small>
-        <small>${escapeHTML(order.customer_phone)} · ${escapeHTML(order.delivery_address)}</small>
-        <small>${escapeHTML(new Date(order.created_at).toLocaleString())} · UPI: ${order.payment_status === "merchant_confirmed" ? "merchant confirmed" : "not confirmed"}</small>
-      </span>
-      <span class="manager-row-actions"><select class="order-status" aria-label="Order status" data-admin-order-status="${escapeHTML(order.id)}">${["pending", "accepted", "preparing", "ready", "completed", "cancelled"].map((status) => `<option value="${status}"${status === order.status ? " selected" : ""}>${status}</option>`).join("")}</select></span>
-    </article>`).join("") : `<p class="manager-empty">No customer orders yet.</p>`;
-}
-
-async function moderateShop(event) {
-  const reviewButton = event.target.closest("[data-review-shop]");
-  const toggleButton = event.target.closest("[data-toggle-shop]");
-  if (reviewButton) {
-    const [businessId, reviewStatus] = reviewButton.dataset.reviewShop.split(":");
-    const result = await supabaseClient.rpc("admin_review_business", {
-      p_business_id: businessId,
-      p_review_status: reviewStatus
-    });
-    if (result.error) {
-      showToast(`Couldn't review shop: ${result.error.message}`);
-      return;
-    }
-    showToast(reviewStatus === "approved" ? "Shop approved and listed." : `Shop ${reviewStatus}.`);
-    await Promise.all([loadAdminDashboard(), loadBusinesses()]);
-    render();
-  }
-  if (toggleButton) {
-    const [businessId, state] = toggleButton.dataset.toggleShop.split(":");
-    const { error } = await supabaseClient.from("businesses")
-      .update({ is_active: state === "on" }).eq("id", businessId);
-    if (error) {
-      showToast(`Couldn't update shop: ${error.message}`);
-      return;
-    }
-    showToast(state === "on" ? "Shop is visible again." : "Shop paused.");
-    await Promise.all([loadAdminDashboard(), loadBusinesses()]);
-    render();
-  }
-}
-
-async function updateAdminOrder(event) {
-  const select = event.target.closest("[data-admin-order-status]");
-  if (!select || event.type !== "change") return;
-  const { error } = await supabaseClient.from("orders")
-    .update({ status: select.value }).eq("id", select.dataset.adminOrderStatus);
-  if (error) showToast(`Couldn't update order: ${error.message}`);
-  else showToast("Order status updated.");
-  await loadAdminDashboard();
 }
 
 async function loadOwnBusiness() {
@@ -995,6 +879,16 @@ byId("business-grid").addEventListener("click", (event) => {
   renderBusinesses();
 });
 byId("open-cart").addEventListener("click", () => openLayer("cart-drawer"));
+byId("payment-body").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-copy-upi]");
+  if (!button) return;
+  try {
+    await navigator.clipboard.writeText(button.dataset.copyUpi);
+    showToast("UPI ID copied.");
+  } catch {
+    showToast(`Copy unavailable. UPI ID: ${button.dataset.copyUpi}`);
+  }
+});
 byId("list-business-top").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
 byId("list-business-bottom").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", closeLayers));
@@ -1007,17 +901,14 @@ document.addEventListener("keydown", (event) => {
   }
 });
 byId("auth-form").addEventListener("submit", handleAuth);
-byId("merchant-button").addEventListener("click", () => currentUser ? (isAdmin ? openAdmin() : openManager()) : showAuth("login"));
-byId("admin-panel-button").addEventListener("click", openAdmin);
+byId("merchant-button").addEventListener("click", () => currentUser
+  ? (isAdmin ? window.location.assign("admin.html") : openManager())
+  : showAuth("login"));
 byId("store-form").addEventListener("submit", saveStore);
 byId("product-form").addEventListener("submit", saveProduct);
 byId("manager-product-list").addEventListener("click", handleProductAction);
 byId("manager-order-list").addEventListener("change", updateOrder);
 byId("manager-order-list").addEventListener("click", updateOrder);
-byId("admin-pending").addEventListener("click", moderateShop);
-byId("admin-shops").addEventListener("click", moderateShop);
-byId("admin-orders").addEventListener("change", updateAdminOrder);
-byId("admin-refresh").addEventListener("click", loadAdminDashboard);
 byId("checkout-form").addEventListener("submit", placeOrder);
 byId("sign-out").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
@@ -1046,11 +937,6 @@ document.querySelector(".manager-tabs").addEventListener("click", (event) => {
     return;
   }
   setManagerTab(button.dataset.managerTab);
-});
-document.querySelector("#admin-modal .manager-tabs").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-admin-tab]");
-  if (!button) return;
-  setAdminTab(button.dataset.adminTab);
 });
 byId("auth-switch").addEventListener("click", (event) => {
   if (event.target.closest("#auth-toggle")) setAuthMode(authMode === "login" ? "signup" : "login");

@@ -369,8 +369,6 @@ main { max-width: 1180px; }
 .manager-tab { white-space: nowrap; }
 .manager-row { border-radius: 10px; }
 .small-button { border-radius: 7px; }
-.admin-modal { width: min(900px, calc(100% - 24px)); }
-.admin-nav-button[hidden] { display: none !important; }
 .admin-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin: 0 0 20px; }
 .admin-metric { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .admin-metric span { display: block; color: var(--muted); font-size: 10px; }
@@ -462,4 +460,91 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+:where([hidden]) { display: none !important; }
+.brand { flex: 0 0 auto; }
+.brand img { display: block; width: 168px; max-width: 100%; height: auto; }
+.footer .brand img { width: 140px; }
+.payment-body { display: grid; justify-items: center; gap: 12px; }
+.payment-amount-card { width: 100%; padding: 13px; border-radius: 12px; background: #fff0e8; }
+.payment-amount-card > span, .payment-upi-row small { display: block; color: var(--muted); font-size: 11px; }
+.payment-total { margin: 3px 0 0; color: var(--ink); font-size: 30px; }
+.payment-qr-wrap { width: min(100%, 290px); padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+.payment-qr { width: min(100%, 238px); height: auto; aspect-ratio: 1; margin: 0 auto; object-fit: contain; }
+.payment-qr-wrap p { margin: 10px 0 0; color: var(--ink); font-size: 12px; font-weight: 700; }
+.payment-qr-error, .payment-qr-missing { max-width: 420px; margin: 0; padding: 14px; border: 1px solid #ffd5c1; border-radius: 10px; background: #fff7f2; color: var(--ink); font-size: 12px; line-height: 1.5; }
+.payment-qr-missing { display: grid; gap: 5px; }
+.payment-qr-missing span { color: var(--muted); }
+.payment-open-qr { width: min(100%, 290px); }
+.payment-upi-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: white; text-align: left; }
+.payment-upi-row > span { min-width: 0; }
+.payment-upi-row strong { display: block; margin-top: 3px; overflow-wrap: anywhere; color: var(--ink); font-size: 13px; user-select: all; }
+.payment-upi-row .button { min-height: 38px; flex: 0 0 auto; padding-inline: 12px; }
+.payment-caption { max-width: 480px; margin: 0; font-size: 12px; line-height: 1.55; }
+.payment-actions { width: 100%; margin-top: 0; }
+
+.admin-page { min-height: 100vh; background: #f5f7fb; }
+.admin-topbar { position: static; }
+.admin-back-link { color: var(--ink); font-size: 13px; font-weight: 700; }
+.admin-shell { width: min(1100px, calc(100% - 40px)); margin: 42px auto 70px; padding: 0; }
+.admin-login-card { width: min(100%, 480px); margin: 9vh auto; padding: clamp(22px, 5vw, 38px); border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 16px 45px #0d1b3d0c; }
+.admin-login-card h1, .admin-page-heading h1 { margin: 0; color: var(--ink); font-size: clamp(26px, 4vw, 38px); line-height: 1.15; overflow-wrap: anywhere; }
+.admin-intro { margin: 10px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.admin-login-card form { display: grid; gap: 15px; }
+.admin-login-card label { display: grid; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
+.admin-login-card input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); }
+.admin-auth-message { min-height: 0; margin: 0; color: #a63d30; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-workspace { min-width: 0; }
+.admin-page-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 24px; }
+.admin-page-heading #admin-current-email { margin: 8px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.admin-page-actions { display: flex; gap: 8px; }
+.admin-page-actions .button { white-space: nowrap; }
+.admin-page-tabs { margin: 24px 0 17px; }
+.admin-content { display: grid; gap: 10px; min-width: 0; }
+.admin-content .manager-row { align-items: center; }
+.admin-toast { position: fixed; z-index: 20; right: 20px; bottom: 20px; max-width: min(440px, calc(100% - 40px)); padding: 12px 16px; border-radius: 10px; background: var(--ink); color: white; font-size: 13px; line-height: 1.45; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s; }
+.admin-toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+  .brand img { width: 148px; }
+  .header-location { margin-left: 12px; }
+  .top-actions { gap: 5px; }
+  .top-actions .button { padding-inline: 9px; }
+}
+@media (max-width: 600px) {
+  .topbar { height: auto; min-height: 0; padding: 9px 14px 11px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; }
+  .brand { grid-column: 1; grid-row: 1; min-width: 0; }
+  .brand img { width: min(150px, 43vw); }
+  .header-location { grid-column: 1 / -1; grid-row: 2; min-width: 0; margin: 0; }
+  .header-location select { max-width: 100%; font-size: 12px; }
+  .top-actions { display: contents; }
+  .top-actions > #open-cart { grid-column: 2; grid-row: 1; justify-self: end; min-height: 38px !important; padding: 0 7px !important; }
+  .top-actions > #list-business-top { grid-column: 1; grid-row: 3; width: 100%; max-width: none; min-height: 39px; white-space: nowrap; }
+  .top-actions > #merchant-button { grid-column: 2; grid-row: 3; display: inline-flex !important; width: 100%; max-width: none; min-height: 39px; white-space: nowrap; }
+  .top-actions .button { padding-inline: 10px; font-size: 11px; }
+  .cart-button span:first-of-type { display: none; }
+  .cart-button svg { width: 17px; }
+  .hero { margin-top: 10px; }
+  .hero h1 { max-width: 100%; font-size: clamp(31px, 8.6vw, 39px); line-height: 1.08; letter-spacing: -1.5px; overflow-wrap: normal; }
+  .hero-copy > p { max-width: 100%; font-size: 12px; line-height: 1.5; }
+  .admin-shell { width: calc(100% - 28px); margin: 24px auto 48px; }
+  .admin-topbar { display: flex; justify-content: space-between; }
+  .admin-topbar { gap: 10px; }
+  .admin-topbar .brand img { width: min(130px, 39vw); }
+  .admin-back-link { flex: 0 0 auto; font-size: 11px; white-space: nowrap; }
+  .admin-page-heading { align-items: flex-start; flex-direction: column; }
+  .admin-page-actions { width: 100%; }
+  .admin-page-actions .button { flex: 1; padding-inline: 10px; }
+  .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .admin-metric { min-width: 0; padding: 11px; }
+  .admin-metric span { font-size: 10px; line-height: 1.35; }
+  .admin-metric strong { font-size: 18px; overflow-wrap: anywhere; }
+  .admin-content .manager-row { align-items: flex-start; }
+  .admin-content .manager-row-actions { width: 100%; justify-content: flex-start; padding-left: 57px; }
+  .payment-modal { width: min(480px, calc(100% - 20px)); max-height: 92dvh; padding: 18px 15px; }
+  .payment-modal .modal-header h2 { font-size: 19px; line-height: 1.25; }
+  .payment-modal .payment-confirmation { font-size: 12px; line-height: 1.45; }
+  .payment-upi-row { align-items: flex-start; flex-direction: column; }
+  .payment-upi-row .button { width: 100%; }
 }
