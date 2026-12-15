@@ -4,6 +4,18 @@ create table if not exists public.businesses (
   owner_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(name) between 2 and 80),
   category text not null check (category in ('Food', 'Groceries', 'Bakery', 'Fashion', 'Electronics', 'Beauty', 'Fruits', 'Services', 'Other')),
+  district text not null check (district in (
+    'Agra', 'Aligarh', 'Ambedkar Nagar', 'Amethi', 'Amroha', 'Auraiya', 'Ayodhya', 'Azamgarh', 'Baghpat',
+    'Bahraich', 'Ballia', 'Balrampur', 'Banda', 'Barabanki', 'Bareilly', 'Basti', 'Bhadohi', 'Bijnor',
+    'Budaun', 'Bulandshahr', 'Chandauli', 'Chitrakoot', 'Deoria', 'Etah', 'Etawah', 'Farrukhabad',
+    'Fatehpur', 'Firozabad', 'Gautam Buddha Nagar', 'Ghaziabad', 'Ghazipur', 'Gonda', 'Gorakhpur',
+    'Hamirpur', 'Hapur', 'Hardoi', 'Hathras', 'Jalaun', 'Jaunpur', 'Jhansi', 'Kannauj', 'Kanpur Dehat',
+    'Kanpur Nagar', 'Kasganj', 'Kaushambi', 'Kushinagar', 'Lakhimpur Kheri', 'Lalitpur', 'Lucknow',
+    'Maharajganj', 'Mahoba', 'Mainpuri', 'Mathura', 'Mau', 'Meerut', 'Mirzapur', 'Moradabad',
+    'Muzaffarnagar', 'Pilibhit', 'Pratapgarh', 'Prayagraj', 'Raebareli', 'Rampur', 'Saharanpur',
+    'Sambhal', 'Sant Kabir Nagar', 'Shahjahanpur', 'Shamli', 'Shravasti', 'Siddharthnagar', 'Sitapur',
+    'Sonbhadra', 'Sultanpur', 'Unnao', 'Varanasi'
+  )),
   area text not null check (char_length(area) between 2 and 100),
   tagline text not null default '' check (char_length(tagline) <= 120),
   phone text not null check (char_length(phone) between 8 and 24),
@@ -58,6 +70,7 @@ create table if not exists public.order_items (
 );
 
 create index if not exists businesses_active_idx on public.businesses (is_active, created_at desc);
+create index if not exists businesses_district_active_idx on public.businesses (district, is_active, created_at desc);
 create index if not exists businesses_owner_idx on public.businesses (owner_id);
 create unique index if not exists businesses_one_store_per_owner on public.businesses (owner_id);
 create index if not exists products_business_idx on public.products (business_id, is_active);
@@ -196,9 +209,9 @@ create policy "Admins can read all order items"
 
 revoke all on public.businesses, public.products, public.orders, public.order_items from anon, authenticated;
 grant select on public.businesses, public.products to anon, authenticated;
-grant insert (owner_id, name, category, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
+grant insert (owner_id, name, category, district, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
   on public.businesses to authenticated;
-grant update (name, category, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
+grant update (name, category, district, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
   on public.businesses to authenticated;
 grant delete on public.businesses to authenticated;
 grant insert, update, delete on public.products to authenticated;

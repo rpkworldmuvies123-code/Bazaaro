@@ -17,10 +17,12 @@ If storefront saving shows `invalid regular expression: invalid repetition count
 
 ### Turn on shop approvals and the admin panel
 
-1. Run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) and [`supabase/admin-panel-upgrade.sql`](supabase/admin-panel-upgrade.sql) in SQL Editor. Existing shops stay approved; new shops wait for admin approval.
+1. In Supabase **SQL Editor**, run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) and [`supabase/admin-panel-upgrade.sql`](supabase/admin-panel-upgrade.sql). The admin upgrade also adds the district field used by the Uttar Pradesh location filter. It is safe to rerun if you already applied an earlier version. Existing shops stay approved; new shops wait for admin approval.
 2. Create and confirm your own merchant account on the website first.
 3. In [`supabase/bootstrap-admin.sql`](supabase/bootstrap-admin.sql), replace `REPLACE_WITH_YOUR_LOGIN_EMAIL` with your confirmed login email, then run the SQL in Supabase. This grants admin access to that account only; there is no public admin signup or client-side role editor.
 4. Sign out and sign back in. **Admin panel** opens as its own page from the signed-in navigation. It includes shop approvals, pause/resume controls and marketplace-wide order monitoring.
+
+Existing shops may get their district inferred from their current area when it contains a recognizable district name. If it is blank or incorrect, edit the storefront, select the correct district and save it.
 
 ## Features
 
@@ -29,6 +31,7 @@ If storefront saving shows `invalid regular expression: invalid repetition count
 - Merchant dashboard for editing a storefront and area, publishing/hiding products, uploading images and managing order/payment statuses.
 - Owner-controlled admin access with pending-shop approval/rejection, pause/resume, marketplace-wide order visibility and sales summaries.
 - Location filtering, shop categories, search, favourites and sorting in a responsive storefront.
+- All 75 Uttar Pradesh districts in the customer filter and merchant form; merchants add their town/locality as the exact address.
 - Customer basket, delivery details and persistent order creation. Product prices and order totals are calculated by the database, not trusted from the browser.
 - Merchant QR displayed on the website alongside the order amount and copyable UPI ID; orders can also be sent to the merchant through WhatsApp.
 - Row-level security restricts merchant data changes and order access. The browser only uses the public anon key.

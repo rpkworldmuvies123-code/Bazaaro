@@ -491,6 +491,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .admin-login-card { width: min(100%, 480px); margin: 9vh auto; padding: clamp(22px, 5vw, 38px); border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 16px 45px #0d1b3d0c; }
 .admin-login-card h1, .admin-page-heading h1 { margin: 0; color: var(--ink); font-size: clamp(26px, 4vw, 38px); line-height: 1.15; overflow-wrap: anywhere; }
 .admin-intro { margin: 10px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.admin-setup-hint { margin: 0 0 20px; padding: 12px; border: 1px solid #ffdbc9; border-radius: 9px; background: #fff7f2; color: #78452f; font-size: 12px; line-height: 1.5; }
+.admin-setup-hint a { color: #bd3b0a; font-weight: 700; text-decoration: underline; }
 .admin-login-card form { display: grid; gap: 15px; }
 .admin-login-card label { display: grid; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
 .admin-login-card input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); }

@@ -40,7 +40,7 @@ async function openDashboard(user) {
     .maybeSingle();
   if (error) {
     showLogin(isMissingAdminSetup(error)
-      ? "Admin setup is not installed yet. Run supabase/admin-panel-upgrade.sql and bootstrap-admin.sql."
+      ? "Admin database setup is missing. In Supabase Dashboard → SQL Editor, run admin-panel-upgrade.sql, then run bootstrap-admin.sql with your confirmed login email."
       : `Couldn't verify admin access: ${error.message}`);
     return;
   }
@@ -64,7 +64,7 @@ function shopCard(shop, pending = false) {
     ${image}
     <span class="manager-row-main">
       <strong>${escapeHTML(shop.name)} · ${escapeHTML(shop.category)}</strong>
-      <small>${escapeHTML(shop.area || "Area not set")} · ${escapeHTML(shop.phone || "")} · ${escapeHTML(shop.upi_id || "")}</small>
+      <small>${escapeHTML(shop.area || "Area not set")}${shop.district ? `, ${escapeHTML(shop.district)}` : ""} · ${escapeHTML(shop.phone || "")} · ${escapeHTML(shop.upi_id || "")}</small>
       <small>${escapeHTML(shop.tagline || "No description")} · ${shop.is_active ? "Open" : "Paused"} · ${escapeHTML(review)}</small>
     </span>
     <span class="manager-row-actions">

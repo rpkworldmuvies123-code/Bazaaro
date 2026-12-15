@@ -2,6 +2,29 @@
 -- to a Bazaaro database that already has the original schema.
 
 alter table public.businesses
+  add column if not exists district text;
+
+alter table public.businesses
+  drop constraint if exists businesses_district_check;
+
+alter table public.businesses
+  add constraint businesses_district_check
+  check (district is null or district in (
+    'Agra', 'Aligarh', 'Ambedkar Nagar', 'Amethi', 'Amroha', 'Auraiya', 'Ayodhya', 'Azamgarh', 'Baghpat',
+    'Bahraich', 'Ballia', 'Balrampur', 'Banda', 'Barabanki', 'Bareilly', 'Basti', 'Bhadohi', 'Bijnor',
+    'Budaun', 'Bulandshahr', 'Chandauli', 'Chitrakoot', 'Deoria', 'Etah', 'Etawah', 'Farrukhabad',
+    'Fatehpur', 'Firozabad', 'Gautam Buddha Nagar', 'Ghaziabad', 'Ghazipur', 'Gonda', 'Gorakhpur',
+    'Hamirpur', 'Hapur', 'Hardoi', 'Hathras', 'Jalaun', 'Jaunpur', 'Jhansi', 'Kannauj', 'Kanpur Dehat',
+    'Kanpur Nagar', 'Kasganj', 'Kaushambi', 'Kushinagar', 'Lakhimpur Kheri', 'Lalitpur', 'Lucknow',
+    'Maharajganj', 'Mahoba', 'Mainpuri', 'Mathura', 'Mau', 'Meerut', 'Mirzapur', 'Moradabad',
+    'Muzaffarnagar', 'Pilibhit', 'Pratapgarh', 'Prayagraj', 'Raebareli', 'Rampur', 'Saharanpur',
+    'Sambhal', 'Sant Kabir Nagar', 'Shahjahanpur', 'Shamli', 'Shravasti', 'Siddharthnagar', 'Sitapur',
+    'Sonbhadra', 'Sultanpur', 'Unnao', 'Varanasi'
+  ));
+create index if not exists businesses_district_active_idx
+  on public.businesses (district, is_active, created_at desc);
+
+alter table public.businesses
   drop constraint if exists businesses_category_check;
 
 update public.businesses
@@ -106,9 +129,9 @@ create policy "Admins can read all order items"
   using ((select public.is_bazaaro_admin()));
 
 revoke insert, update on public.businesses from authenticated;
-grant insert (owner_id, name, category, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
+grant insert (owner_id, name, category, district, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
   on public.businesses to authenticated;
-grant update (name, category, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
+grant update (name, category, district, area, tagline, phone, upi_id, logo_url, cover_url, qr_url, is_active)
   on public.businesses to authenticated;
 grant update (status, payment_status) on public.orders to authenticated;
 
