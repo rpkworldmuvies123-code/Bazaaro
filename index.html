@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f4" />
+    <meta
+      name="description"
+      content="Discover neighbourhood shops, restaurants and local businesses on Bazaaro."
+    />
+    <title>Bazaaro — Your neighbourhood, all in one place</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Bazaaro home">
+        <span class="brand-mark" aria-hidden="true">b</span>
+        <span>bazaaro<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="#discover">Explore</a>
+        <a href="#how-it-works">How it works</a>
+      </nav>
+      <div class="top-actions">
+        <button class="button button-outline" id="list-business-top">List your business</button>
+        <button class="cart-button" id="open-cart" aria-label="Open shopping basket">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" /></svg>
+          <span>Basket</span><span class="cart-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> Your local marketplace</div>
+          <h1>Your neighbourhood,<br /><span>all in one place.</span></h1>
+          <p>Find the shops, food and everyday essentials you love — right around the corner.</p>
+          <a class="button button-dark hero-cta" href="#discover">Explore local businesses <span aria-hidden="true">↗</span></a>
+          <div class="hero-proof">
+            <div class="proof-avatars" aria-hidden="true"><span>👩🏽</span><span>👨🏻</span><span>👩🏾</span><span>+</span></div>
+            <span>Made for local. Loved by locals.</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a local shop">
+          <div class="art-sun"></div>
+          <div class="art-note note-one">Fresh, nearby &amp; yours</div>
+          <div class="art-shop">
+            <div class="shop-roof"><span>YOUR LOCAL</span></div>
+            <div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="shop-window">
+              <span class="window-plant">🌿</span>
+              <span class="window-goods">🥭<br />🍊🥬</span>
+              <span class="window-counter"></span>
+            </div>
+            <div class="shop-door"><span>OPEN</span></div>
+          </div>
+          <div class="art-bag">🛍️</div>
+          <div class="art-note note-two">Good things are close.</div>
+          <div class="art-sparkle sparkle-one">✳</div>
+          <div class="art-sparkle sparkle-two">✦</div>
+        </div>
+      </section>
+
+      <section class="search-section" id="discover">
+        <div class="search-title">
+          <div><p class="eyebrow">A little closer to home</p><h2>What are you looking for?</h2></div>
+          <span class="location-pill"><span aria-hidden="true">⌖</span> Your neighbourhood <span aria-hidden="true">⌄</span></span>
+        </div>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="search-input" type="search" placeholder="Search momos, groceries, salons..." autocomplete="off" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="category-row" id="category-row" aria-label="Filter by category"></div>
+      </section>
+
+      <section class="featured-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">Handpicked for you</p><h2>Local favourites</h2></div>
+          <a href="#businesses" class="text-link">See all businesses <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="feature-grid" id="featured-grid"></div>
+      </section>
+
+      <section class="businesses-section" id="businesses">
+        <div class="section-heading">
+          <div><p class="eyebrow">Around the corner</p><h2>Explore local businesses</h2></div>
+          <span class="result-count" id="result-count"></span>
+        </div>
+        <div class="business-grid" id="business-grid"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span>🔎</span><h3>No local matches just yet</h3><p>Try a different search or category.</p>
+          <button class="button button-outline" id="clear-filters">Clear filters</button>
+        </div>
+      </section>
+
+      <section class="join-banner" id="how-it-works">
+        <div class="join-icon" aria-hidden="true">✳</div>
+        <div><p class="eyebrow">For local business owners</p><h2>Your business belongs here.</h2><p>Set up your free storefront and help your neighbours find you.</p></div>
+        <button class="button button-light" id="list-business-bottom">List your business <span aria-hidden="true">↗</span></button>
+        <div class="banner-decoration" aria-hidden="true">✳</div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">b</span><span>bazaaro<span class="brand-dot">.</span></span></a>
+      <span>Made with care for the places we call home.</span>
+      <span>© <span id="year"></span> Bazaaro</span>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden></div>
+    <aside class="drawer" id="cart-drawer" aria-label="Your basket" aria-hidden="true">
+      <div class="drawer-header"><div><p class="eyebrow">Your picks</p><h2>Your basket</h2></div><button class="icon-button" data-close aria-label="Close basket">×</button></div>
+      <div class="cart-content" id="cart-content"></div>
+      <div class="cart-footer" id="cart-footer" hidden></div>
+    </aside>
+
+    <section class="modal" id="business-modal" role="dialog" aria-modal="true" aria-labelledby="business-modal-title" hidden>
+      <div class="modal-header"><div><p class="eyebrow">Grow with your neighbourhood</p><h2 id="business-modal-title">List your business</h2><p>Set up your storefront in just a few details.</p></div><button class="icon-button" data-close aria-label="Close form">×</button></div>
+      <form id="business-form">
+        <div class="form-grid">
+          <label>Business name<input name="name" required maxlength="60" placeholder="e.g. Arun Kirana Store" /></label>
+          <label>Category<select name="category" required><option value="">Choose a category</option><option>Food &amp; Drinks</option><option>Grocery</option><option>Fashion</option><option>Services</option><option>Home &amp; Living</option></select></label>
+          <label>Contact number<input name="phone" type="tel" required pattern="[0-9+() -]{8,18}" placeholder="+91 98765 43210" /></label>
+          <label>UPI ID<input name="upi" required maxlength="80" placeholder="yourname@upi" /></label>
+          <label class="full-field">Logo image URL <span class="optional">(optional)</span><input name="logo" type="url" placeholder="https://example.com/your-logo.jpg" /></label>
+          <label class="full-field">UPI QR image URL <span class="optional">(optional)</span><input name="qr" type="url" placeholder="https://example.com/your-upi-qr.png" /></label>
+          <label class="full-field">Products <span class="optional">— one per line: Name | Price | Image URL (optional)</span><textarea name="products" required rows="4" placeholder="Steamed Momos | 100 | https://example.com/momos.jpg&#10;Cold Coffee | 120"></textarea></label>
+        </div>
+        <p class="form-note">Your details are saved in this browser for this demo. Avoid adding sensitive information.</p>
+        <div class="form-error" id="form-error" role="alert"></div>
+        <button class="button button-dark submit-button" type="submit">Create my storefront <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <section class="modal payment-modal" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title" hidden>
+      <div class="modal-header"><div><p class="eyebrow">One last step</p><h2 id="payment-title">Pay the business directly</h2><p id="payment-store"></p></div><button class="icon-button" data-close aria-label="Close payment">×</button></div>
+      <div class="payment-body" id="payment-body"></div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
