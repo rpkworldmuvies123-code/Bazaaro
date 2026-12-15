@@ -11,16 +11,16 @@ Bazaaro is a neighbourhood marketplace starter. Once connected to Supabase, merc
 5. In the GitHub repository, open **Settings → Pages**, select **GitHub Actions** as the build and deployment source. The included workflow deploys the site on pushes to `main`. GitHub Pages availability for a private repository depends on your GitHub plan; if it is unavailable, deploy the same static files with another static host.
 6. Replace `REPLACE_WITH_YOUR_CONTACT_EMAIL` in [`privacy.html`](privacy.html) with the email you use for marketplace privacy requests. Review the notice for your local legal requirements.
 
-After setup, merchants use **List your business → Create a merchant account**. Customers can browse without an account. No application server or package installation is required.
+After setup, customers can browse and order as guests. The **Account** button lets a new visitor choose a separate customer or merchant account. Customers who sign in can see orders placed while signed in; merchants use their own dashboard to manage the shop, products and order counts. No application server or package installation is required.
 
 If storefront saving shows `invalid regular expression: invalid repetition count(s)`, run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) once in Supabase SQL Editor, then try saving again.
 
 ### Turn on shop approvals and the admin panel
 
-1. In Supabase **SQL Editor**, run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql) and [`supabase/admin-panel-upgrade.sql`](supabase/admin-panel-upgrade.sql). The admin upgrade adds the `Tappal` marketplace-area value while preserving existing district values. It is safe to rerun if you already applied an earlier version. Existing shops stay approved; new shops wait for admin approval.
+1. In Supabase **SQL Editor**, run [`supabase/fix-upi-constraint.sql`](supabase/fix-upi-constraint.sql), [`supabase/admin-panel-upgrade.sql`](supabase/admin-panel-upgrade.sql), and [`supabase/customer-accounts-upgrade.sql`](supabase/customer-accounts-upgrade.sql), in that order. The admin upgrade adds the `Tappal` marketplace-area value while preserving existing district values; the customer upgrade links signed-in orders to customer accounts and keeps guest orders available. These scripts are safe to rerun. Existing shops stay approved; new shops wait for admin approval.
 2. Create and confirm your own merchant account on the website first.
 3. In [`supabase/bootstrap-admin.sql`](supabase/bootstrap-admin.sql), replace `REPLACE_WITH_YOUR_LOGIN_EMAIL` with your confirmed login email, then run the SQL in Supabase. This grants admin access to that account only; there is no public admin signup or client-side role editor.
-4. Sign out and sign back in. **Admin panel** opens as its own page from the signed-in navigation. It includes shop approvals, pause/resume controls and marketplace-wide order monitoring.
+4. Sign out and sign back in. **Admin panel** opens as its own page from the signed-in navigation. It includes shop approvals, shop and order totals, pause/resume controls and marketplace-wide order monitoring.
 
 Bazaaro is now focused on Tappal, Aligarh. Customer browsing only shows shops saved in the Tappal area; existing shops with another district value stay unchanged and hidden until their owner edits and saves them as a Tappal business. Do this only for businesses actually in Tappal.
 
@@ -28,7 +28,9 @@ Bazaaro is now focused on Tappal, Aligarh. Customer browsing only shows shops sa
 
 - Shared business and product catalogue backed by Supabase.
 - Merchant email/password sign-up and sign-in; one storefront per account.
-- Merchant dashboard for editing a storefront and area, publishing/hiding products, uploading images and managing order/payment statuses.
+- Separate customer and merchant account choices with separate account screens; customer login is optional and guest checkout remains available.
+- Merchant dashboard for editing a storefront and area, publishing/hiding products, uploading images, seeing product/order/new-order totals and managing order/payment statuses.
+- Customer order history for orders placed while signed in; database row-level security restricts order and item history to the owning customer.
 - Owner-controlled admin access with pending-shop approval/rejection, pause/resume, marketplace-wide order visibility and sales summaries.
 - Location filtering, shop categories, search, favourites and sorting in a responsive storefront.
 - Tappal, Aligarh locality filtering. Merchants can select a suggested Gram Panchayat/locality name or type a missing village; suggestions are based on the [BharatNet GP-to-villages dataset](https://github.com/thebongcook/BharatNet_GP_to_Villages/blob/master/nithin/states_wise%20%28copy%29/UP/input/143.csv) and are not an official exhaustive revenue-village directory.

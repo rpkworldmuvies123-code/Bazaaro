@@ -26,7 +26,7 @@
       <label class="header-location"><span aria-hidden="true">⌖</span><select id="location-filter" aria-label="Filter by Tappal village or locality"><option value="">All Tappal localities</option></select></label>
       <div class="top-actions">
         <button class="button button-outline" id="list-business-top"><span aria-hidden="true">⌂</span> List your shop</button>
-        <button class="button button-outline" id="merchant-button"><span aria-hidden="true">♙</span> Sign in</button>
+        <button class="button button-outline" id="merchant-button"><span aria-hidden="true">♙</span> Account</button>
         <button class="button button-dark cart-button" id="open-cart" aria-label="Open shopping basket">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" /></svg>
           <span>Cart</span><span class="cart-count" id="cart-count">0</span>
@@ -119,16 +119,28 @@
     </aside>
 
     <section class="modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
-      <div class="modal-header"><div><p class="eyebrow">Bazaaro for business</p><h2 id="auth-title">Merchant login</h2><p id="auth-subtitle">Manage your storefront and orders.</p></div><button class="icon-button" data-close aria-label="Close login">×</button></div>
-      <form id="auth-form">
+      <div class="modal-header"><div><p class="eyebrow">Your Bazaaro account</p><h2 id="auth-title">Choose your account</h2><p id="auth-subtitle">Customer and merchant accounts have separate workspaces.</p></div><button class="icon-button" data-close aria-label="Close login">×</button></div>
+      <div class="account-role-choice" id="auth-role-choice">
+        <button class="account-role-card" type="button" data-account-role="customer"><strong>I'm here to shop</strong><span>Browse shops, order as a guest, or sign in to see your order history.</span></button>
+        <button class="account-role-card" type="button" data-account-role="merchant"><strong>I own a business</strong><span>List your shop, add products and manage incoming orders.</span></button>
+        <button class="inline-button account-guest" id="auth-guest" type="button">Continue browsing without signing in</button>
+      </div>
+      <form id="auth-form" hidden>
         <div class="form-grid">
-          <label class="full-field">Email<input name="email" type="email" required autocomplete="email" placeholder="you@business.com" /></label>
+          <label class="full-field">Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com" /></label>
           <label class="full-field">Password<input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters" /></label>
         </div>
         <div class="form-error" id="auth-error" role="alert"></div>
         <button class="button button-dark submit-button" id="auth-submit" type="submit">Log in</button>
       </form>
-      <p class="auth-switch" id="auth-switch">New to Bazaaro? <button type="button" class="inline-button" id="auth-toggle">Create a merchant account</button></p>
+      <p class="auth-switch" id="auth-switch" hidden></p>
+      <button class="inline-button account-back" id="auth-back" type="button" hidden>← Choose customer or merchant</button>
+    </section>
+
+    <section class="modal manager-modal" id="customer-modal" role="dialog" aria-modal="true" aria-labelledby="customer-title" hidden>
+      <div class="modal-header"><div><p class="eyebrow">Your customer account</p><h2 id="customer-title">My orders</h2><p id="customer-email"></p></div><button class="icon-button" data-close aria-label="Close customer account">×</button></div>
+      <div id="customer-orders" class="manager-list"></div>
+      <div class="manager-bottom"><a class="inline-button" href="#businesses" id="customer-shop-link">Continue shopping</a><button class="inline-button" id="customer-sign-out" type="button">Sign out</button></div>
     </section>
 
     <section class="modal manager-modal" id="manager-modal" role="dialog" aria-modal="true" aria-labelledby="manager-title" hidden>
@@ -137,6 +149,11 @@
         <button class="manager-tab active" type="button" data-manager-tab="store">Storefront</button>
         <button class="manager-tab" type="button" data-manager-tab="products">Products</button>
         <button class="manager-tab" type="button" data-manager-tab="orders">Orders <span id="order-count"></span></button>
+      </div>
+      <div class="merchant-summary" id="merchant-summary" aria-live="polite">
+        <div><span>Products total</span><strong id="merchant-product-total">0</strong></div>
+        <div><span>Total orders</span><strong id="merchant-order-total">0</strong></div>
+        <div><span>New orders</span><strong id="merchant-new-order-total">0</strong></div>
       </div>
       <div class="manager-panel" id="manager-store">
         <form id="store-form">

@@ -79,20 +79,22 @@ async function loadDashboard() {
   if (!currentUser) return;
   const targets = ["admin-pending", "admin-shops", "admin-orders"];
   targets.forEach((id) => { byId(id).innerHTML = `<p class="manager-empty">Loading…</p>`; });
-  const [shopsResult, ordersResult] = await Promise.all([
+  const [shopsResult, ordersResult, shopCountResult, orderCountResult] = await Promise.all([
     supabaseClient.from("businesses").select("*").order("created_at", { ascending: false }),
-    supabaseClient.from("orders").select("*, order_items(*), businesses(name)").order("created_at", { ascending: false }).limit(200)
+    supabaseClient.from("orders").select("*, order_items(*), businesses(name)").order("created_at", { ascending: false }).limit(200),
+    supabaseClient.from("businesses").select("*", { count: "exact", head: true }),
+    supabaseClient.from("orders").select("*", { count: "exact", head: true })
   ]);
-  const error = shopsResult.error || ordersResult.error;
+  const error = shopsResult.error || ordersResult.error || shopCountResult.error || orderCountResult.error;
   if (error) throw new Error(`Couldn't load admin data: ${error.message}`);
   const shops = shopsResult.data || [];
   const orders = ordersResult.data || [];
   const pending = shops.filter((shop) => (shop.review_status || "approved") === "pending");
   byId("admin-metrics").innerHTML = `
-    <div class="admin-metric"><span>All shops</span><strong>${shops.length}</strong></div>
+    <div class="admin-metric"><span>All shops</span><strong>${shopCountResult.count || 0}</strong></div>
     <div class="admin-metric"><span>Need review</span><strong>${pending.length}</strong></div>
-    <div class="admin-metric"><span>Orders shown</span><strong>${orders.length}</strong></div>
-    <div class="admin-metric"><span>Completed sales shown</span><strong>${money(orders.filter((order) => order.status === "completed").reduce((sum, order) => sum + Number(order.total), 0))}</strong></div>`;
+    <div class="admin-metric"><span>All orders</span><strong>${orderCountResult.count || 0}</strong></div>
+    <div class="admin-metric"><span>Completed sales · latest ${orders.length}</span><strong>${money(orders.filter((order) => order.status === "completed").reduce((sum, order) => sum + Number(order.total), 0))}</strong></div>`;
   byId("admin-pending-count").textContent = pending.length ? `(${pending.length})` : "";
   byId("admin-pending").innerHTML = pending.length
     ? pending.map((shop) => shopCard(shop, true)).join("")

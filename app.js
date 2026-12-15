@@ -120,6 +120,7 @@ let searchTerm = "";
 let showFavoritesOnly = false;
 let favorites = new Set(readStorage(FAVORITES_KEY, []));
 let authMode = "login";
+let accountRole = "";
 let toastTimer;
 
 const byId = (id) => document.getElementById(id);
@@ -488,31 +489,50 @@ async function placeOrder(event) {
 function setAuthMode(mode) {
   authMode = mode;
   const signup = mode === "signup";
-  byId("auth-title").textContent = signup ? "Create merchant account" : "Merchant login";
-  byId("auth-subtitle").textContent = signup ? "Create an account to list and manage your business." : "Manage your storefront and orders.";
+  const merchant = accountRole === "merchant";
+  byId("auth-role-choice").hidden = true;
+  byId("auth-form").hidden = false;
+  byId("auth-switch").hidden = false;
+  byId("auth-back").hidden = false;
+  byId("auth-title").textContent = signup
+    ? (merchant ? "Create merchant account" : "Create customer account")
+    : (merchant ? "Merchant sign in" : "Customer sign in");
+  byId("auth-subtitle").textContent = merchant
+    ? "Manage your storefront, products and customer orders."
+    : "Sign in to see your orders. You can also keep shopping as a guest.";
   byId("auth-submit").textContent = signup ? "Create account" : "Log in";
   byId("auth-switch").innerHTML = signup
     ? `Already have an account? <button type="button" class="inline-button" id="auth-toggle">Log in</button>`
-    : `New to Bazaaro? <button type="button" class="inline-button" id="auth-toggle">Create a merchant account</button>`;
+    : `New to Bazaaro? <button type="button" class="inline-button" id="auth-toggle">Create ${merchant ? "merchant" : "customer"} account</button>`;
   byId("auth-form").elements.password.autocomplete = signup ? "new-password" : "current-password";
   byId("auth-error").textContent = "";
 }
 
-function showAuth(mode = "login") {
+function showAuth(mode = "login", role = "") {
   if (!supabaseClient) {
     showToast("Connect your Supabase project first. See the setup guide below.");
     byId("setup-notice").hidden = false;
     byId("setup-notice").scrollIntoView({ behavior: "smooth" });
     return;
   }
-  setAuthMode(mode);
+  accountRole = role;
+  if (accountRole) {
+    setAuthMode(mode);
+  } else {
+    byId("auth-title").textContent = "Choose your account";
+    byId("auth-subtitle").textContent = "Customer and merchant accounts have separate workspaces.";
+    byId("auth-role-choice").hidden = false;
+    byId("auth-form").hidden = true;
+    byId("auth-switch").hidden = true;
+    byId("auth-back").hidden = true;
+  }
   openLayer("auth-modal");
 }
 
 function updateMerchantButton() {
   byId("merchant-button").innerHTML = currentUser
-    ? `<span aria-hidden="true">♙</span> ${isAdmin ? "Admin panel" : "My shop"}`
-    : `<span aria-hidden="true">♙</span> Sign in`;
+    ? `<span aria-hidden="true">♙</span> ${isAdmin ? "Admin panel" : accountRole === "customer" ? "My orders" : "Merchant login"}`
+    : `<span aria-hidden="true">♙</span> Account`;
 }
 
 async function refreshAdminAccess() {
@@ -542,35 +562,84 @@ async function handleAuth(event) {
   const data = new FormData(event.currentTarget);
   const email = String(data.get("email")).trim();
   const password = String(data.get("password"));
+  const selectedRole = accountRole;
   const button = byId("auth-submit");
   byId("auth-error").textContent = "";
   button.disabled = true;
   try {
     const result = authMode === "signup"
-      ? await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split(/[?#]/)[0] } })
+      ? await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.href.split(/[?#]/)[0],
+          data: { account_type: selectedRole }
+        }
+      })
       : await supabaseClient.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (authMode === "signup" && !result.data.session) {
       setAuthMode("login");
-      byId("auth-error").textContent = "Account created. Check your email to confirm it, then log in to create your storefront.";
+      byId("auth-error").textContent = `Account created. Check your email to confirm it, then log in as a ${selectedRole}.`;
       return;
     }
     if (result.data.session) {
       currentUser = result.data.session.user;
       await refreshAdminAccess();
       updateMerchantButton();
-      closeLayers();
       if (isAdmin) {
+        closeLayers();
         window.location.assign("admin.html");
         return;
       }
-      await openManager();
+      const actualRole = await resolveAccountRole(currentUser);
+      if (actualRole !== selectedRole) {
+        await supabaseClient.auth.signOut();
+        currentUser = null;
+        accountRole = "";
+        updateMerchantButton();
+        throw new Error(`This is a ${actualRole} account. Choose "${actualRole === "merchant" ? "I own a business" : "I'm here to shop"}" to sign in.`);
+      }
+      accountRole = actualRole;
+      closeLayers();
+      if (actualRole === "merchant") await openManager();
+      else await openCustomerAccount();
     }
   } catch (error) {
     byId("auth-error").textContent = error.message || "Couldn't authenticate this account.";
   } finally {
     button.disabled = false;
   }
+}
+
+async function resolveAccountRole(user) {
+  const savedRole = user.user_metadata?.account_type;
+  if (savedRole === "customer" || savedRole === "merchant") return savedRole;
+  return "merchant";
+}
+
+async function openCustomerAccount() {
+  if (!currentUser) return showAuth("login", "customer");
+  byId("customer-email").textContent = currentUser.email || "";
+  byId("customer-orders").innerHTML = `<p class="manager-empty">Loading your orders…</p>`;
+  openLayer("customer-modal");
+  const { data: orders, error } = await supabaseClient.from("orders")
+    .select("*, order_items(*), businesses(name)")
+    .eq("customer_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    byId("customer-orders").innerHTML = `<p class="form-error">Couldn't load order history: ${escapeHTML(error.message)}. Make sure the customer-accounts SQL upgrade has been run.</p>`;
+    return;
+  }
+  byId("customer-orders").innerHTML = orders?.length ? orders.map((order) => `
+    <article class="manager-row order-row">
+      <span class="manager-row-main">
+        <strong>${money(order.total)} · ${escapeHTML(order.businesses?.name || "Bazaaro shop")}</strong>
+        <small>${(order.order_items || []).map((item) => `${item.quantity} × ${escapeHTML(item.product_name)}`).join(", ")}</small>
+        <small>${escapeHTML(new Date(order.created_at).toLocaleString())} · ${escapeHTML(order.status)} · Payment ${order.payment_status === "merchant_confirmed" ? "confirmed" : "pending"}</small>
+      </span>
+    </article>`).join("") : `<p class="manager-empty">No orders linked to this account yet. Guest orders won't appear here.</p>`;
 }
 
 function setManagerTab(tab) {
@@ -588,6 +657,9 @@ async function openManager() {
   if (!currentUser) return showAuth("login");
   byId("manager-subtitle").textContent = currentUser.email || "Merchant account";
   byId("merchant-email").textContent = currentUser.email || "";
+  byId("merchant-product-total").textContent = "…";
+  byId("merchant-order-total").textContent = "…";
+  byId("merchant-new-order-total").textContent = "…";
   openLayer("manager-modal");
   setManagerTab("store");
   await loadOwnBusiness();
@@ -608,6 +680,9 @@ async function loadOwnBusiness() {
   if (ownBusiness) {
     await Promise.all([loadManagerProducts(), loadManagerOrders()]);
   } else {
+    byId("merchant-product-total").textContent = "0";
+    byId("merchant-order-total").textContent = "0";
+    byId("merchant-new-order-total").textContent = "0";
     byId("manager-product-list").innerHTML = `<p class="manager-empty">Create your storefront first, then add products here.</p>`;
     byId("manager-order-list").innerHTML = `<p class="manager-empty">Your orders will appear here after you publish your storefront.</p>`;
   }
@@ -693,13 +768,20 @@ async function saveStore(event) {
 async function loadManagerProducts() {
   if (!ownBusiness) return;
   const list = byId("manager-product-list");
+  byId("merchant-product-total").textContent = "…";
   list.innerHTML = `<p class="manager-empty">Loading products…</p>`;
-  const { data, error } = await supabaseClient.from("products").select("*").eq("business_id", ownBusiness.id).order("created_at", { ascending: false });
-  if (error) {
+  const [productsResult, countResult] = await Promise.all([
+    supabaseClient.from("products").select("*").eq("business_id", ownBusiness.id).order("created_at", { ascending: false }),
+    supabaseClient.from("products").select("*", { count: "exact", head: true }).eq("business_id", ownBusiness.id)
+  ]);
+  if (productsResult.error || countResult.error) {
+    const error = productsResult.error || countResult.error;
+    byId("merchant-product-total").textContent = "—";
     list.innerHTML = `<p class="form-error">Couldn't load products: ${escapeHTML(error.message)}</p>`;
     return;
   }
-  const products = data || [];
+  const products = productsResult.data || [];
+  byId("merchant-product-total").textContent = String(countResult.count || 0);
   list.dataset.products = JSON.stringify(products);
   if (!products.length) {
     list.innerHTML = `<p class="manager-empty">No products yet. Add your first product above.</p>`;
@@ -719,18 +801,29 @@ async function loadManagerProducts() {
 async function loadManagerOrders() {
   if (!ownBusiness) return;
   const list = byId("manager-order-list");
+  byId("merchant-order-total").textContent = "…";
+  byId("merchant-new-order-total").textContent = "…";
   list.innerHTML = `<p class="manager-empty">Loading orders…</p>`;
-  const { data, error } = await supabaseClient.from("orders")
+  const [ordersResult, countResult, pendingResult] = await Promise.all([
+    supabaseClient.from("orders")
     .select("*, order_items(*)")
     .eq("business_id", ownBusiness.id)
     .order("created_at", { ascending: false })
-    .limit(100);
-  if (error) {
+    .limit(100),
+    supabaseClient.from("orders").select("*", { count: "exact", head: true }).eq("business_id", ownBusiness.id),
+    supabaseClient.from("orders").select("*", { count: "exact", head: true }).eq("business_id", ownBusiness.id).eq("status", "pending")
+  ]);
+  if (ordersResult.error || countResult.error || pendingResult.error) {
+    const error = ordersResult.error || countResult.error || pendingResult.error;
+    byId("merchant-order-total").textContent = "—";
+    byId("merchant-new-order-total").textContent = "—";
     list.innerHTML = `<p class="form-error">Couldn't load orders: ${escapeHTML(error.message)}</p>`;
     return;
   }
-  const orders = data || [];
-  byId("order-count").textContent = orders.length ? `(${orders.filter((order) => order.status === "pending").length} new)` : "";
+  const orders = ordersResult.data || [];
+  byId("merchant-order-total").textContent = String(countResult.count || 0);
+  byId("merchant-new-order-total").textContent = String(pendingResult.count || 0);
+  byId("order-count").textContent = pendingResult.count ? `(${pendingResult.count} new)` : "";
   if (!orders.length) {
     list.innerHTML = `<p class="manager-empty">No orders yet. New customer orders will show here.</p>`;
     return;
@@ -853,9 +946,10 @@ function start() {
   }
   if (!supabaseClient) return;
   supabaseClient.auth.getSession().then(async ({ data, error }) => {
-    if (error) showToast(`Couldn't restore merchant session: ${error.message}`);
+    if (error) showToast(`Couldn't restore account session: ${error.message}`);
     currentUser = data?.session?.user || null;
     await refreshAdminAccess();
+    if (currentUser && !isAdmin) accountRole = await resolveAccountRole(currentUser);
     updateMerchantButton();
     try {
       await loadBusinesses();
@@ -873,8 +967,13 @@ function start() {
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
     isAdmin = false;
+    if (!currentUser) accountRole = "";
     updateMerchantButton();
-    window.setTimeout(() => refreshAdminAccess(), 0);
+    window.setTimeout(async () => {
+      await refreshAdminAccess();
+      if (currentUser && !isAdmin) accountRole = await resolveAccountRole(currentUser);
+      updateMerchantButton();
+    }, 0);
   });
 }
 
@@ -952,8 +1051,16 @@ byId("payment-body").addEventListener("click", async (event) => {
     showToast(`Copy unavailable. UPI ID: ${button.dataset.copyUpi}`);
   }
 });
-byId("list-business-top").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
-byId("list-business-bottom").addEventListener("click", () => currentUser ? openManager() : showAuth("signup"));
+byId("list-business-top").addEventListener("click", () => {
+  if (currentUser && accountRole === "merchant") return openManager();
+  if (currentUser && accountRole === "customer") return showToast("Please sign out, then choose the merchant account to list a business.");
+  showAuth("signup", "merchant");
+});
+byId("list-business-bottom").addEventListener("click", () => {
+  if (currentUser && accountRole === "merchant") return openManager();
+  if (currentUser && accountRole === "customer") return showToast("Please sign out, then choose the merchant account to list a business.");
+  showAuth("signup", "merchant");
+});
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", closeLayers));
 byId("overlay").addEventListener("click", closeLayers);
 document.addEventListener("keydown", (event) => {
@@ -964,9 +1071,12 @@ document.addEventListener("keydown", (event) => {
   }
 });
 byId("auth-form").addEventListener("submit", handleAuth);
-byId("merchant-button").addEventListener("click", () => currentUser
-  ? (isAdmin ? window.location.assign("admin.html") : openManager())
-  : showAuth("login"));
+byId("merchant-button").addEventListener("click", () => {
+  if (!currentUser) return showAuth("login");
+  if (isAdmin) return window.location.assign("admin.html");
+  if (accountRole === "customer") return openCustomerAccount();
+  return openManager();
+});
 byId("store-form").addEventListener("submit", saveStore);
 byId("product-form").addEventListener("submit", saveProduct);
 byId("manager-product-list").addEventListener("click", handleProductAction);
@@ -981,6 +1091,7 @@ byId("sign-out").addEventListener("click", async () => {
   }
   currentUser = null;
   isAdmin = false;
+  accountRole = "";
   ownBusiness = null;
   closeLayers();
   updateMerchantButton();
@@ -1003,6 +1114,33 @@ document.querySelector(".manager-tabs").addEventListener("click", (event) => {
 });
 byId("auth-switch").addEventListener("click", (event) => {
   if (event.target.closest("#auth-toggle")) setAuthMode(authMode === "login" ? "signup" : "login");
+});
+byId("auth-role-choice").addEventListener("click", (event) => {
+  if (event.target.closest("#auth-guest")) {
+    closeLayers();
+    return;
+  }
+  const choice = event.target.closest("[data-account-role]");
+  if (!choice) return;
+  showAuth("login", choice.dataset.accountRole);
+});
+byId("auth-back").addEventListener("click", () => showAuth("login"));
+byId("customer-sign-out").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    showToast(`Couldn't sign out: ${error.message}`);
+    return;
+  }
+  currentUser = null;
+  accountRole = "";
+  closeLayers();
+  updateMerchantButton();
+  showToast("Signed out.");
+});
+byId("customer-shop-link").addEventListener("click", (event) => {
+  event.preventDefault();
+  closeLayers();
+  byId("businesses").scrollIntoView({ behavior: "smooth" });
 });
 
 start();

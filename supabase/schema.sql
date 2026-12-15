@@ -50,6 +50,7 @@ create table if not exists public.products (
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete restrict,
+  customer_id uuid references auth.users(id) on delete set null,
   customer_name text not null check (char_length(customer_name) between 1 and 100),
   customer_phone text not null check (char_length(customer_phone) between 8 and 24),
   delivery_address text not null check (char_length(delivery_address) between 5 and 300),
@@ -75,6 +76,7 @@ create index if not exists businesses_owner_idx on public.businesses (owner_id);
 create unique index if not exists businesses_one_store_per_owner on public.businesses (owner_id);
 create index if not exists products_business_idx on public.products (business_id, is_active);
 create index if not exists orders_business_idx on public.orders (business_id, created_at desc);
+create index if not exists orders_customer_idx on public.orders (customer_id, created_at desc);
 create index if not exists order_items_order_idx on public.order_items (order_id);
 
 alter table public.businesses enable row level security;
@@ -177,6 +179,10 @@ create policy "Business owners can read orders"
   using (exists (
     select 1 from public.businesses b where b.id = business_id and b.owner_id = (select auth.uid())
   ));
+drop policy if exists "Customers can read their own orders" on public.orders;
+create policy "Customers can read their own orders"
+  on public.orders for select to authenticated
+  using (customer_id = (select auth.uid()));
 drop policy if exists "Admins can read all orders" on public.orders;
 create policy "Admins can read all orders"
   on public.orders for select to authenticated
@@ -201,6 +207,12 @@ create policy "Business owners can read order items"
   using (exists (
     select 1 from public.orders o join public.businesses b on b.id = o.business_id
     where o.id = order_id and b.owner_id = (select auth.uid())
+  ));
+drop policy if exists "Customers can read their own order items" on public.order_items;
+create policy "Customers can read their own order items"
+  on public.order_items for select to authenticated
+  using (exists (
+    select 1 from public.orders o where o.id = order_id and o.customer_id = (select auth.uid())
   ));
 drop policy if exists "Admins can read all order items" on public.order_items;
 create policy "Admins can read all order items"
@@ -258,9 +270,9 @@ begin
   end if;
 
   insert into public.orders (
-    id, business_id, customer_name, customer_phone, delivery_address, notes, total
+    id, business_id, customer_id, customer_name, customer_phone, delivery_address, notes, total
   ) values (
-    v_order_id, p_business_id, trim(p_customer_name), trim(p_customer_phone),
+    v_order_id, p_business_id, (select auth.uid()), trim(p_customer_name), trim(p_customer_phone),
     trim(p_delivery_address), coalesce(trim(p_notes), ''), 0.01
   );
 

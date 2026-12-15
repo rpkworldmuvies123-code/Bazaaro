@@ -191,6 +191,18 @@ h1 span { color: var(--green); }
 .auth-switch { margin: 16px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
 .inline-button { padding: 0; border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: inherit; font-weight: 700; }
 .inline-button:hover { text-decoration: underline; }
+.account-role-choice { display: grid; gap: 10px; }
+.account-role-card { display: grid; gap: 6px; padding: 17px; border: 1px solid var(--line); border-radius: 9px; background: white; text-align: left; cursor: pointer; }
+.account-role-card:hover { border-color: var(--green); background: var(--green-soft); }
+.account-role-card strong { color: var(--ink); font-size: 13px; }
+.account-role-card span { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.account-back { display: block; margin: 14px auto 0; }
+.account-guest { justify-self: center; padding: 5px 8px; }
+.merchant-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; }
+.merchant-summary div { padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+.merchant-summary span, .merchant-summary strong { display: block; }
+.merchant-summary span { color: var(--muted); font-size: 9px; }
+.merchant-summary strong { margin-top: 5px; font: 800 17px var(--font-display); }
 .manager-modal { width: min(760px, calc(100% - 30px)); }
 .manager-tabs { display: flex; gap: 7px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 .manager-tab { padding: 10px 13px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 700; }
@@ -231,6 +243,10 @@ h1 span { color: var(--green); }
   .setup-notice { margin-inline: 6%; line-height: 1.6; }
 }
 @media (max-width: 560px) {
+  .merchant-summary { gap: 5px; }
+  .merchant-summary div { padding: 9px 7px; }
+  .merchant-summary span { font-size: 8px; }
+  .merchant-summary strong { font-size: 15px; }
   .topbar { padding-inline: 18px; }
   .brand { font-size: 18px; }
   .top-actions > .button { max-width: 95px; line-height: 1.2; text-align: center; }
